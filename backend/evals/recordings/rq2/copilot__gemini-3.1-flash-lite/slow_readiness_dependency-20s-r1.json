@@ -1,0 +1,71 @@
+{
+ "incident_id": 110,
+ "model": "gemini-3.1-flash-lite",
+ "responses": [
+  {
+   "type": "ai",
+   "content": "[]",
+   "tool_calls": [
+    {
+     "name": "get_runbook",
+     "args": {
+      "category": "slow_readiness"
+     },
+     "id": "call_12058964196623929889"
+    }
+   ]
+  },
+  {
+   "type": "ai",
+   "content": "[{\"type\": \"text\", \"text\": \"The `eval-svc` pod's startup was delayed primarily by a 15.058s wait for a dependency (`http://slow-dependency.kubesage-infra.svc.cluster.local/`), as evidenced by the `dependency.connect` span in the startup timeline. This falls under the **slow_readiness** category, as the application's readiness is gated by this external dependency. The application spent the majority of its 20s startup time retrying this connection (16 attempts).\\n\\n**Conclusion:** The root cause is a slow dependency that the application waits for during its initialization. To improve startup time, the dependency should be optimized, or the application should be refactored to decouple its readiness from this dependency (e.g., by implementing asynchronous initialization or more robust retry logic).\", \"extras\": {\"signature\": \"EqIECp8EAWkUfRN9MDQOqBaOBe4lcHL+krHmgz/rVb1VhNktd6q0nJH7Py3NDeYpRtZVH307b4Bp+3YpyRpG1jXAbHSRHUSykQ0ZlC0kfgv3qeZTfpkiwlyGNSZiasaMUn2RfBJuGQv1lYNJTzLNNXwPrCbZewinQeK4K2uCFHR2Mfbz7N4lNHk/ZJHsfg6Vy3MjP/yr/6Hs2UmPj1MDodXD0prOMJVK0652rSER+hBWGxhW2eS3c1Uouo+XMT7ArMZ1pgIsgTjNNquzyTXQSfPIEi15xeJXD90+F36hj7eu//on5eLbXmfxCJXLv+HAbS8kqeObUlf/H3iOpj2cd/WBMM9RmcrivkpfIS5dRdIzDJmkxMV671Ri7kUDrHwh96fKEeEe5n1OOGVFUG461Cbx8vgrZzkTqkb7FCJvp2tG25BDnmj4V7udUI8xTo5DQKNdiwlEqWN9Bfb5VLBcL0o2uIA8+jPhiBUpj/M5qOyw4vHF+W75YZPYLk+Tzg1+39zJw68INpKkNOnVnPuD2COy5cOohMGfppPEJhKTRuj7DZc0xsNr1WBhqE0vUPk+uLQAdEOyJ4542Ig4HAr4TuIIF4E/bNXz7mAER34od77EHrvkXjXqNen7fpgvN/vOYqFIxEeME6J9Fezeoe7O7f/I81VnqiuUPdVT83sp7vsNYBcownOExHRSzLB4uZ6NZlL85tTB6xnqJhLY2ehcNIcLar+9\"}}]",
+   "tool_calls": []
+  },
+  {
+   "type": "structured",
+   "data": {
+    "category": "slow_readiness",
+    "summary": "The pod startup was delayed by 15.058 seconds due to a slow external dependency. The application spent the majority of its 20-second startup time performing 16 connection attempts to this dependency before becoming ready.",
+    "confidence": "high",
+    "findings": [
+     {
+      "statement": "The application spent 15.058 seconds waiting for a dependency connection, which accounts for the majority of the 20.0-second total startup time.",
+      "evidence_ids": [
+       "E1"
+      ]
+     },
+     {
+      "statement": "The dependency connection span recorded 16 attempts to reach http://slow-dependency.kubesage-infra.svc.cluster.local/.",
+      "evidence_ids": [
+       "E1"
+      ]
+     }
+    ],
+    "ruled_out": [
+     {
+      "category": "large_image",
+      "reason": "The image pull duration was only 3.701 seconds for a 53.3 MB image, which is not the primary cause of the 20-second startup.",
+      "evidence_ids": [
+       "E1"
+      ]
+     },
+     {
+      "category": "capacity",
+      "reason": "The scheduling phase duration was 0.0 seconds, indicating no delay in pod placement.",
+      "evidence_ids": [
+       "E1"
+      ]
+     }
+    ],
+    "recommendations": [
+     {
+      "action": "Optimize or decouple dependency",
+      "rationale": "The application is gated by a slow dependency; fixing or warming the dependency, or implementing asynchronous initialization, will reduce startup time.",
+      "evidence_ids": [
+       "E3"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

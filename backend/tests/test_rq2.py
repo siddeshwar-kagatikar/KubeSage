@@ -135,5 +135,6 @@ def test_a_key_without_model_access_is_treated_as_spent():
 
     assert daily_quota_exhausted("GoogleModelNotFoundError: (NOT_FOUND): 404")
     assert daily_quota_exhausted("RESOURCE_EXHAUSTED ... PerDay")
+    assert daily_quota_exhausted("402 RESOURCE_EXHAUSTED: Your prepayment credits are depleted")
     assert not daily_quota_exhausted("RESOURCE_EXHAUSTED ... PerMinute")
     assert not daily_quota_exhausted(None)

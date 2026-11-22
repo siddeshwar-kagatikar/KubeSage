@@ -282,7 +282,7 @@ def daily_quota_exhausted(error: str | None) -> bool:
     if not error:
         return False
     return ("RESOURCE_EXHAUSTED" in error and "PerDay" in error) or any(
-        marker in error for marker in ("NOT_FOUND", "PERMISSION_DENIED", "API_KEY_INVALID")
+        marker in error for marker in ("NOT_FOUND", "PERMISSION_DENIED", "API_KEY_INVALID", "credits are depleted")
     )
 
 

@@ -1,0 +1,104 @@
+{
+ "incident_id": 34,
+ "model": "gemini-3.1-flash-lite",
+ "responses": [
+  {
+   "type": "ai",
+   "content": "[]",
+   "tool_calls": [
+    {
+     "name": "query_metric",
+     "args": {
+      "metric": "cpu_throttling_ratio"
+     },
+     "id": "call_18173053578923751721"
+    }
+   ]
+  },
+  {
+   "type": "ai",
+   "content": "[]",
+   "tool_calls": [
+    {
+     "name": "get_runbook",
+     "args": {
+      "category": "model_loading"
+     },
+     "id": "call_3194437143451281361"
+    }
+   ]
+  },
+  {
+   "type": "ai",
+   "content": "[{\"type\": \"text\", \"text\": \"The pod `eval-svc-75fdff78d5-jkxm7` experienced a slow startup primarily due to `model_loading`. The `model.download` span accounted for 25.0 seconds of the 31.0-second total startup time, with a `cache_hit` status of `false`. CPU throttling was negligible (mean 0.0086), confirming that the delay was not caused by CPU-bound initialization or resource constraints.\\n\\n**Conclusion:** The root cause is `model_loading`. The application is downloading model weights from a remote store on every startup without utilizing a local cache.\\n\\n**Recommendations:**\\n- Implement a persistent volume (PVC) for model weights to allow for cache reuse across pod restarts.\\n- Consider pre-populating the model cache using a prefetch job.\\n- If the model is small enough, consider baking it into the container image to eliminate the download phase entirely.\", \"extras\": {\"signature\": \"EsACCr0CAWkUfRO+HZhiu9hcWoicZl42XYVoGioz6mWlxfUWypGasJoTTRpg6ZRSJvRwVqQP8PZwsqQ5AynRcpexaFwagwA93LumSAbapEE6g5yhUcM1/2hdmgq9cSOL3iCAaKUdV4Rncn7fbccyOLN0Otr/USnUrFCNm/SrV9k6CW/7d1VdYUzS034+uwM5UoIH7TeVtdHlYdH1/1PFkr55uLYuNhq1lxBhrZPiP9z6Z3VwPrXaK/Y/NepxIEFojuMPk79I3xzs+zrIDFFWM56vv45dEskwmKELOd2vLRIcRn0eeFOBRL1KVH996YVZIAyTEWr20CMNJdQYjuEvXgucBH7jKnK56UbtZqCf8SeMZ3C9MKXEn9ReA+377S+DDA5v0lJYdOUlt3iroDaidrVlDkArXEfDGju4cvb/fHfvxQw=\"}}]",
+   "tool_calls": []
+  },
+  {
+   "type": "structured",
+   "data": {
+    "category": "model_loading",
+    "summary": "The pod startup was delayed primarily by the model.download phase, which took 25.0 seconds due to a cache miss. The application is fetching model weights from a remote store on every startup, which accounts for the majority of the 31.0-second total startup time.",
+    "confidence": "high",
+    "findings": [
+     {
+      "statement": "The model.download span accounted for 25.006 seconds of the startup time with a cache_hit status of false.",
+      "evidence_ids": [
+       "E1"
+      ]
+     },
+     {
+      "statement": "The app_init phase lasted 26.09 seconds, which was dominated by the model download and loading tasks.",
+      "evidence_ids": [
+       "E1"
+      ]
+     },
+     {
+      "statement": "CPU throttling was negligible with a mean of 0.0086, indicating that the delay was not caused by resource constraints.",
+      "evidence_ids": [
+       "E3"
+      ]
+     }
+    ],
+    "ruled_out": [
+     {
+      "category": "large_image",
+      "reason": "The image pull phase only took 4.269 seconds, which is significantly shorter than the model download duration.",
+      "evidence_ids": [
+       "E1"
+      ]
+     },
+     {
+      "category": "app_init",
+      "reason": "CPU throttling was negligible (mean 0.0086), ruling out CPU-bound initialisation or resource constraints.",
+      "evidence_ids": [
+       "E3"
+      ]
+     },
+     {
+      "category": "capacity",
+      "reason": "The scheduling phase duration was 0.0 seconds, indicating the pod was scheduled immediately.",
+      "evidence_ids": [
+       "E1"
+      ]
+     }
+    ],
+    "recommendations": [
+     {
+      "action": "Implement a persistent volume (PVC) for model weights.",
+      "rationale": "This allows for cache reuse across pod restarts, preventing redundant downloads and reducing startup time.",
+      "evidence_ids": [
+       "E4"
+      ]
+     },
+     {
+      "action": "Consider pre-populating the model cache using a prefetch job.",
+      "rationale": "Ensures weights are available locally before the application starts, avoiding the download penalty during the critical path.",
+      "evidence_ids": [
+       "E4"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
