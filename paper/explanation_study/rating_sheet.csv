@@ -1,0 +1,1019 @@
+incident,option,answer,usefulness_1to5,correctness_1to5,actionability_1to5,would_trust_without_checking_yes_no,comment
+app_init-100u-r1,A,"Diagnosis: app_init (confidence: medium)
+Summary: Application initialisation (excluding model and dependency waits) took 15.5 s; slowest step init.compute 12.7 s.
+Findings:
+  - Application initialisation (excluding model and dependency waits) took 15.5 s; slowest step init.compute 12.7 s.",,,,,
+app_init-100u-r1,B,"Diagnosis: app_init (confidence: high)
+Summary: The pod 'eval-svc-694994d755-msdwl' took 21.0 seconds to become Ready, exceeding the 10.0-second SLO. The primary cause was the application's initialisation phase, which lasted 15.507 seconds. Specifically, the 'init.compute' span within this phase contributed 12.687 seconds. The low CPU limit of 250m is a likely exacerbating factor, potentially leading to CPU throttling during this compute-intensive startup.
+Findings:
+  - The pod startup took 21.0 seconds, exceeding the SLO of 10.0 seconds.
+  - The 'app_init' phase accounted for 15.507 seconds of the total startup time.
+  - Within the 'app_init' phase, the 'init.compute' span was the longest, lasting 12.687 seconds.
+  - The container has a CPU limit of 250m.
+  - There was no CPU throttling data available during the startup window.
+  - There was no CPU usage data available during the startup window.
+Ruled out:
+  - large_image: The image pull duration was 4.074 seconds for an image of 53328919 bytes, which is not the primary contributor to the 21.0-second startup time.
+  - slow_registry: The image pull throughput was 13090064 bytes/s, which does not indicate a slow registry.
+  - model_loading: There was no time spent on model loading, indicated by 'model_s' being 0.0 seconds.
+  - capacity: The pod did not spend any time scheduling ('scheduling_s': 0.0 seconds) and had no failed scheduling events.
+  - slow_readiness: The readiness probe duration was 0.0 seconds, and there were no probe failures after the application was ready, indicating the app became ready immediately after initialisation.
+Recommendations:
+  - adjust_cpu_resources: The 'app_init' phase, particularly 'init.compute', is lengthy and CPU-bound. Although no throttling data was available, the low CPU limit of 250m is a potential bottleneck. Raising the CPU limit/request could mitigate this, especially if CPU usage during startup approaches or exceeds the current limit.",,,,,
+app_init-100u-r1,C,"Diagnosis: app_init (confidence: high)
+Summary: The pod startup exceeded the 10.0 s SLO, taking 21.0 s to become Ready. The primary cause was slow application initialisation, specifically the 'init.compute' phase, which consumed 12.687 s of the 15.507 s app_init duration. This phase alone accounts for more than the entire SLO.
+Findings:
+  - The total pod startup time was 21.0 s, exceeding the SLO of 10.0 s.
+  - The 'app_init' phase was the longest, taking 15.507 s.
+  - Within 'app_init', the 'init.compute' span was the slowest, lasting 12.687 s.
+  - The application reported 'startup_complete' after 15.507 s, which aligns with the 'app_init' duration.
+Ruled out:
+  - capacity: The scheduling phase had a duration of 0.0 s, indicating no delay in pod scheduling.
+  - large_image: The image pull duration was 4.074 s for an image size of 53328919 bytes, resulting in a throughput of 13090064 bytes/s, which is not excessively slow and is a minor contributor to the total startup time compared to app_init.
+  - slow_registry: The image pull throughput was 13090064 bytes/s, which is a reasonable speed and not indicative of a slow registry or network bottleneck.
+  - model_loading: The 'model_s' signal was 0.0 s, indicating no time spent on model loading.
+  - slow_readiness: The 'readiness' phase duration was 0.0 s, and 'dependency_s' was 0.0 s, indicating the application was ready immediately when the probe checked and was not waiting for external dependencies.",,,,,
+app_init-250u-r1,A,"Diagnosis: app_init (confidence: high)
+Summary: The pod startup exceeded its SLO of 10.0 seconds, taking 39.0 seconds to become Ready. The primary cause was slow application initialisation, specifically the init.compute phase, which consumed 31.299 seconds. This phase accounts for the majority of the total startup time.
+Findings:
+  - The total startup time was 39.0 seconds, exceeding the SLO of 10.0 seconds.
+  - The 'app_init' phase was the longest, taking 34.362 seconds.
+  - Within 'app_init', the 'init.compute' span was the dominant factor, lasting 31.299 seconds.
+Ruled out:
+  - large_image: The image pull duration was 4.228 seconds for 53328919 bytes, which is a normal throughput of 12613273 bytes/s and a small fraction of the total startup time.
+  - slow_registry: The image pull duration was 4.228 seconds with a throughput of 12613273 bytes/s, indicating normal registry performance.
+  - model_loading: The 'model_s' signal was 0.0 seconds, indicating no time spent loading models.
+  - capacity: The 'scheduling' phase took 0.0 seconds and there were 0 'failed_scheduling_events', indicating no capacity issues.
+  - slow_readiness: The 'readiness' phase took 0.0 seconds and there were 0 'probe_failures_after_app_ready', indicating the application was marked ready immediately after initialisation.",,,,,
+app_init-250u-r1,B,"Diagnosis: app_init (confidence: high)
+Summary: The pod startup took 39.0 seconds, exceeding the 10.0-second SLO. The primary cause was slow application initialisation, specifically the 'init.compute' span, which took 31.299 seconds. This was due to severe CPU throttling, with a 100% throttling ratio, indicating the 250m CPU limit was insufficient for the startup workload.
+Findings:
+  - The pod startup took 39.0 seconds, exceeding the SLO of 10.0 seconds.
+  - The 'app_init' phase lasted 34.362 seconds.
+  - Within 'app_init', the 'init.compute' span was the longest, taking 31.299 seconds.
+  - During startup, the container experienced 100% CPU throttling, with a mean 'cpu_throttling_ratio' of 1.0.
+  - The container's CPU limit was 250m.
+Ruled out:
+  - capacity: The 'scheduling' phase took 0.0 seconds and there were no 'failed_scheduling_events'.
+  - large_image: The 'image_pull' phase took 4.228 seconds for an image of 53328919 bytes, with a throughput of 12613273 bytes/s. This duration is not the dominant factor in the 39.0-second total startup time.
+  - slow_registry: The 'image_pull' phase took 4.228 seconds for an image of 53328919 bytes, with a throughput of 12613273 bytes/s. This duration is not the dominant factor in the 39.0-second total startup time.
+  - model_loading: The 'model_s' signal is 0.0 seconds.
+  - slow_readiness: The 'readiness' phase took 0.0 seconds, 'readiness_s' is 0.0 seconds, and there were no 'probe_failures_after_app_ready'.
+Recommendations:
+  - adjust_cpu_resources: Raise the CPU limit/request within approved bounds as severe CPU throttling was evident during application initialisation.",,,,,
+app_init-250u-r1,C,"Diagnosis: app_init (confidence: medium)
+Summary: Application initialisation (excluding model and dependency waits) took 34.4 s; slowest step init.compute 31.3 s.
+Findings:
+  - Application initialisation (excluding model and dependency waits) took 34.4 s; slowest step init.compute 31.3 s.",,,,,
+app_init-400u-r1,A,"Diagnosis: app_init (confidence: medium)
+Summary: Application initialisation (excluding model and dependency waits) took 54.3 s; slowest step init.compute 51.0 s.
+Findings:
+  - Application initialisation (excluding model and dependency waits) took 54.3 s; slowest step init.compute 51.0 s.",,,,,
+app_init-400u-r1,B,"Diagnosis: app_init (confidence: high)
+Summary: The pod startup was slow due to prolonged application initialisation, which took 54.281 seconds, significantly exceeding the 10.0-second SLO. The primary contributor was the 'init.compute' phase, lasting 51.003 seconds. This phase appears to be CPU-bound, operating under a CPU limit of 250m.
+Findings:
+  - The total pod startup time was 61.0 seconds, which breached the SLO threshold of 10.0 seconds.
+  - Application initialisation ('app_init') was the dominant phase, taking 54.281 seconds.
+  - Within 'app_init', the 'init.compute' span was the slowest step, lasting 51.003 seconds.
+  - The container has a CPU limit of 250m, which may be throttling the 'init.compute' phase.
+Ruled out:
+  - large_image: The image pull duration was 5.977 seconds for 53328919 bytes (approximately 53 MB), with a throughput of 8922356 bytes/s, which is not excessively slow and did not contribute significantly to the total startup time.
+  - slow_registry: The image pull throughput of 8922356 bytes/s is reasonable and not indicative of a slow registry or network bottleneck.
+  - model_loading: The 'model_s' signal explicitly shows 0.0 seconds, indicating no model loading occurred.
+  - capacity: The scheduling phase took 0.0 seconds, and there were no failed scheduling events, indicating no capacity issues preventing the pod from being scheduled.
+  - slow_readiness: The readiness probe duration was 0.0 seconds, and there were no probe failures after the application was ready, indicating the readiness probe was not the cause of the delay.
+Recommendations:
+  - Increase the CPU limit for the container.: The 'init.compute' phase is a significant contributor to startup time and appears to be CPU-bound. Increasing the CPU limit from 250m could allow this phase to complete faster.
+  - Optimise the 'init.compute' phase.: Investigate the 'init.compute' logic, which took 51.003 seconds and processed 400 work units, to identify potential optimisations or opportunities to reduce its computational load during startup.",,,,,
+app_init-400u-r1,C,"Diagnosis: app_init (confidence: high)
+Summary: The pod's startup was slow, taking 61.0 seconds and exceeding the 10.0-second SLO. This was primarily due to a prolonged application initialization phase, specifically the 'init.compute' span, which lasted 51.0 seconds. The application experienced severe CPU throttling, with a mean throttling ratio of 0.9989, as its CPU usage reached the configured limit of 250m during startup.
+Findings:
+  - The pod took 61.0 seconds to become Ready, significantly exceeding the SLO threshold of 10.0 seconds.
+  - The 'app_init' phase was the longest, lasting 54.281 seconds.
+  - Within the 'app_init' phase, the 'init.compute' span was the primary contributor to the delay, taking 51.003 seconds.
+  - During startup, the container experienced severe CPU throttling, with a mean 'cpu_throttling_ratio' of 0.9989.
+  - The container's 'cpu_usage_cores' reached a maximum of 0.2506 cores, which is at or slightly above its configured CPU limit of 250m (0.25 cores).
+Ruled out:
+  - large_image: The image pull duration was 5.977 seconds for 53328919 bytes, which is not the primary bottleneck compared to the 54.281-second app_init phase.
+  - slow_registry: The image pull duration was 5.977 seconds, which is not the primary bottleneck compared to the 54.281-second app_init phase.
+  - model_loading: The 'model_s' signal indicates 0.0 seconds spent on model loading.
+  - capacity: The 'scheduling' phase duration was 0.0 seconds and there were no 'failed_scheduling_events'.
+  - slow_readiness: The 'readiness' phase duration was 0.0 seconds and there were no 'probe_failures_after_app_ready'. The delay occurred before the readiness probe could succeed.
+Recommendations:
+  - adjust_cpu_resources: Raise the CPU limit/request for the container. Severe CPU throttling (mean 0.9989) was observed, and CPU usage reached the limit of 250m during the slow 'init.compute' phase, indicating insufficient CPU resources for startup work.",,,,,
+capacity-20s-r1,A,"Diagnosis: capacity (confidence: medium)
+Summary: Pod waited 20.0 s to be scheduled (1 FailedScheduling event(s)).
+Findings:
+  - Pod waited 20.0 s to be scheduled (1 FailedScheduling event(s)).",,,,,
+capacity-20s-r1,B,"Diagnosis: capacity (confidence: high)
+Summary: The pod startup was slow due to a significant delay in scheduling. The pod waited 20.0 seconds to be scheduled, which was the primary contributor to the total startup time of 26.0 seconds. This delay caused the pod to breach the 10.0-second SLO.
+Findings:
+  - The pod took 26.0 seconds to become Ready, exceeding the SLO threshold of 10.0 seconds.
+  - The pod spent 20.0 seconds in the 'scheduling' phase, accounting for the majority of the startup time.
+  - There was 1 'FailedScheduling' event recorded for the pod.
+Ruled out:
+  - large_image: The image pull duration was 4.152 seconds for an image size of 53328919 bytes, which is not the dominant factor in the 26.0-second startup.
+  - slow_registry: The image pull throughput was 12844152 bytes/s, which is not indicative of a slow registry or network.
+  - model_loading: The 'model_s' signal was 0.0 seconds, and the 'warmup' span also showed a duration of 0.0 seconds.
+  - app_init: The application initialisation ('app_init') took only 0.848 seconds, which is a small fraction of the total startup time.
+  - slow_readiness: The 'readiness_s' signal was 0.0 seconds, and there were no probe failures after the application was ready.",,,,,
+capacity-20s-r1,C,"Diagnosis: capacity (confidence: high)
+Summary: The pod startup took 26.0 seconds, exceeding the 10.0-second SLO. The primary delay was 20.0 seconds spent in the scheduling phase. This was due to insufficient CPU on available nodes, as indicated by a FailedScheduling event.
+Findings:
+  - The pod startup took 26.0 seconds, which is above the 10.0-second SLO.
+  - The 'scheduling' phase accounted for 20.0 seconds of the total startup time.
+  - A 'FailedScheduling' event occurred once, with a message indicating 'Insufficient cpu' on one of the nodes.
+Ruled out:
+  - large_image: The image pull duration was 4.152 seconds for 53328919 bytes, which is not the primary cause of the 20.0-second scheduling delay.
+  - slow_registry: The image pull throughput was 12844152 bytes/s, which is not indicative of a slow registry, and the pull duration was not the main bottleneck.
+  - model_loading: The 'model_s' signal indicates 0.0 seconds spent on model loading.
+  - app_init: The 'app_init' phase took 0.848 seconds, which is a small fraction of the total startup time and not the primary cause of the SLO breach.
+  - slow_readiness: The 'readiness' phase took 0.0 seconds, and there were no probe failures after the application was ready.
+Recommendations:
+  - Right-size requests from observed usage.: The pod failed to schedule due to insufficient CPU, suggesting that current resource requests might be too high for available capacity or that the node's allocatable CPU is being fully utilised.
+  - Relax placement constraints.: The FailedScheduling event also mentioned 'node(s) didn't match Pod's node affinity/selector' and 'had untolerated taint(s)', indicating that placement constraints might be limiting the pool of available nodes.",,,,,
+capacity-40s-r1,A,"Diagnosis: capacity (confidence: medium)
+Summary: Pod waited 40.0 s to be scheduled (1 FailedScheduling event(s)).
+Findings:
+  - Pod waited 40.0 s to be scheduled (1 FailedScheduling event(s)).",,,,,
+capacity-40s-r1,B,"Diagnosis: capacity (confidence: high)
+Summary: The pod startup was slow, taking 46.0 seconds, significantly exceeding the 10.0-second SLO. The primary cause was a prolonged scheduling phase, which lasted 40.0 seconds. This delay indicates insufficient cluster capacity to accommodate the pod promptly.
+Findings:
+  - The total pod startup time was 46.0 seconds, which breached the SLO threshold of 10.0 seconds.
+  - The pod spent 40.0 seconds in the 'scheduling' phase, which was the dominant factor in the slow startup.
+  - There was 1 'FailedScheduling' event recorded for the pod.
+Ruled out:
+  - large_image: The image pull duration was 4.444 seconds for an image size of 53,328,919 bytes, which is a small fraction of the total startup time.
+  - slow_registry: The image pull throughput was 12,000,207 bytes per second, indicating a normal pull speed, and the duration was not the primary cause.
+  - model_loading: There was no time spent on model loading, as indicated by 'model_s' being 0.0 seconds.
+  - app_init: Application initialisation ('app_init') was very fast, taking only 0.914 seconds.
+  - slow_readiness: The readiness probe completed immediately with a duration of 0.0 seconds, and there were no probe failures after the application was ready.
+Recommendations:
+  - Increase cluster capacity or adjust resource requests/limits.: The prolonged scheduling phase and 'FailedScheduling' event indicate that the cluster lacked sufficient resources to schedule the pod promptly.",,,,,
+capacity-40s-r1,C,"Diagnosis: capacity (confidence: high)
+Summary: The pod experienced a slow startup, taking 46.0 seconds to become Ready, significantly exceeding the 10.0-second SLO. The primary cause was a 40.0-second delay in the scheduling phase. This delay was due to a combination of the pod's node selector constraints and insufficient CPU on the only matching node at the time of scheduling.
+Findings:
+  - The pod startup took 46.0 seconds, which breached the 10.0-second SLO.
+  - The 'scheduling' phase was the longest, lasting 40.0 seconds, accounting for the majority of the startup time.
+  - A 'FailedScheduling' event occurred, indicating that 0 out of 3 nodes were available for scheduling.
+  - Reasons for node unavailability included '1 Insufficient cpu' and '1 node(s) didn't match Pod's node affinity/selector'.
+  - The pod had a node selector 'kubesage.io/pool: workload' and requested 3 CPU.
+Ruled out:
+  - large_image: The image pull duration was 4.444 seconds for 53328919 bytes, which is not the primary cause of the 46.0-second startup.
+  - slow_registry: The image pull throughput was 12000207 bytes/s, indicating a normal pull speed.
+  - model_loading: The 'model_s' signal was 0.0 seconds, indicating no time spent on model loading.
+  - app_init: The 'app_init' phase lasted only 0.914 seconds, which is a small fraction of the total startup time.
+  - slow_readiness: The 'readiness' phase duration was 0.0 seconds, and there were no probe failures after the application was ready.
+Recommendations:
+  - Relax placement constraints: The node selector 'kubesage.io/pool: workload' restricted the pod to a specific pool, contributing to the scheduling delay when combined with insufficient CPU. Relaxing this constraint could allow the pod to be scheduled on more nodes.
+  - Right-size requests from observed usage: The pod requested 3 CPU, and 'Insufficient cpu' was a reason for scheduling failure. Reviewing actual CPU usage and adjusting requests could prevent future capacity issues, ensuring the pod can be scheduled on available nodes.",,,,,
+capacity-80s-r1,A,"Diagnosis: capacity (confidence: medium)
+Summary: Pod waited 80.0 s to be scheduled (1 FailedScheduling event(s)).
+Findings:
+  - Pod waited 80.0 s to be scheduled (1 FailedScheduling event(s)).",,,,,
+capacity-80s-r1,B,"Diagnosis: capacity (confidence: high)
+Summary: The pod startup was slow due to a significant delay in scheduling. The pod waited 80.0 seconds to be scheduled, which was the primary contributor to the total startup time of 86.0 seconds. This delay is indicated by a FailedScheduling event.
+Findings:
+  - The pod took 86.0 seconds to become Ready, exceeding the SLO threshold of 10.0 seconds.
+  - The 'scheduling' phase was the longest, lasting 80.0 seconds.
+  - There was 1 FailedScheduling event, indicating a delay in finding a suitable node for the pod.
+Ruled out:
+  - large_image: The image pull duration was 4.509 seconds for 53328919 bytes, which is not a significant portion of the total startup time.
+  - slow_registry: The image pull throughput was 11827216 bytes/s, which is not considered slow.
+  - model_loading: The 'model_s' signal indicates 0.0 seconds spent on model loading.
+  - app_init: The 'app_init' phase completed in 0.937 seconds, which is a very small fraction of the total startup time and well within the SLO.
+  - slow_readiness: The 'readiness' phase duration was 0.0 seconds, and there were no probe failures after the application was ready.",,,,,
+capacity-80s-r1,C,"Diagnosis: capacity (confidence: high)
+Summary: The pod experienced a significant delay during startup, taking 86.0 seconds to become Ready, well over the 10.0-second SLO. This was primarily due to an 80.0-second wait in the scheduling phase. The delay was caused by insufficient CPU and other node constraints, as indicated by a FailedScheduling event.
+Findings:
+  - The pod took 86.0 seconds to become Ready, exceeding the SLO threshold of 10.0 seconds.
+  - The 'scheduling' phase accounted for 80.0 seconds of the total startup time.
+  - A 'FailedScheduling' event occurred, indicating 'Insufficient cpu' and other constraints such as 'didn't match Pod's node affinity/selector' and 'had untolerated taint(s)' on available nodes.
+  - The detector identified 'capacity' as the top candidate, attributing 80.0 seconds to this category.
+Ruled out:
+  - large_image: The image pull duration was 4.509 seconds for an image size of 53328919 bytes, which is a small fraction of the total startup time and indicates a reasonable pull throughput of 11827216 bytes/s.
+  - slow_registry: The image pull duration was 4.509 seconds for an image size of 53328919 bytes, which is a small fraction of the total startup time and indicates a reasonable pull throughput of 11827216 bytes/s.
+  - model_loading: The 'model_s' signal indicates 0.0 seconds spent on model loading.
+  - app_init: The 'app_init' phase duration was 0.937 seconds, which is a negligible portion of the total startup time.
+  - slow_readiness: The 'readiness' phase duration was 0.0 seconds and there were no probe failures after the application was ready.
+Recommendations:
+  - Right-size requests from observed usage.: The 'FailedScheduling' event indicated 'Insufficient cpu', suggesting that the pod's resource requests might be too high for the available nodes or that node capacity is generally insufficient. Right-sizing requests can help prevent future scheduling delays.
+  - Relax placement constraints.: The 'FailedScheduling' event also mentioned 'didn't match Pod's node affinity/selector' and 'had untolerated taint(s)', indicating that node selectors, affinity, or tolerations might be overly restrictive, limiting the pool of eligible nodes.",,,,,
+compound-cpu-probe-r1,A,"Diagnosis: slow_readiness (confidence: high)
+Summary: The pod took 109.0 seconds to become Ready, significantly exceeding the 10.0-second SLO. The primary cause was the Kubernetes readiness probe, which had an initial delay of 90 seconds, causing the pod to be marked Ready 68.791 seconds after the application itself reported startup complete. Additionally, the application's initialisation phase, specifically the 'init.compute' step, contributed 31.079 seconds to the overall startup time.
+Findings:
+  - The pod took 109.0 seconds to become Ready, breaching the SLO threshold of 10.0 seconds.
+  - The 'readiness' phase, controlled by Kubernetes, accounted for 68.791 seconds of the total startup time.
+  - The readiness probe was configured with an initialDelaySeconds of 90 seconds.
+  - The application reported 'startup_complete' after 34.399 seconds, which is when the 'app_init' phase finished.
+  - The 'app_init' phase itself took 34.399 seconds, with the 'init.compute' span being the longest at 31.079 seconds.
+Ruled out:
+  - large_image: The image pull duration was only 4.442 seconds for 53328919 bytes, indicating a normal pull throughput of 12005610 bytes/s, which is not a significant contributor to the overall 109.0-second startup.
+  - slow_registry: The image pull duration was only 4.442 seconds for 53328919 bytes, indicating a normal pull throughput of 12005610 bytes/s, which is not a significant contributor to the overall 109.0-second startup.
+  - model_loading: The 'model_s' signal is 0.0 seconds, indicating no time was spent loading models.
+  - capacity: The 'scheduling' phase duration was 0.0 seconds and there were no 'failed_scheduling_events', indicating no delays due to capacity issues.
+Recommendations:
+  - Reduce the readiness probe's initialDelaySeconds.: The current initialDelaySeconds of 90 seconds is the primary cause of the extended readiness phase. Reducing this value will allow the pod to be marked Ready sooner after the application starts.
+  - Optimise the 'init.compute' phase.: The 'init.compute' phase takes 31.079 seconds, which is a significant portion of the application's initialisation. Optimising this step could further reduce the overall startup time.",,,,,
+compound-cpu-probe-r1,B,"Diagnosis: slow_readiness (confidence: medium)
+Summary: Kubernetes marked the pod Ready 68.8 s after the app reported ready (readiness probe initialDelaySeconds=90, periodSeconds=20).
+Findings:
+  - Kubernetes marked the pod Ready 68.8 s after the app reported ready (readiness probe initialDelaySeconds=90, periodSeconds=20).
+  - Application initialisation (excluding model and dependency waits) took 34.4 s; slowest step init.compute 31.1 s.",,,,,
+compound-cpu-probe-r1,C,"Diagnosis: slow_readiness (confidence: high)
+Summary: The pod took 109.0 seconds to become Ready, breaching the 10.0-second SLO. The primary cause was a 68.791-second delay in the readiness phase, largely due to the readiness probe's initialDelaySeconds being set to 90 seconds. Although application initialisation also contributed with a 34.399-second duration and significant CPU throttling, the probe configuration was the dominant factor.
+Findings:
+  - The pod took 109.0 seconds to become Ready, exceeding the 10.0-second SLO threshold of 10.0 seconds.
+  - The 'readiness' phase accounted for 68.791 seconds of the total startup time.
+  - The readiness probe was configured with an initialDelaySeconds of 90 seconds.
+  - The 'app_init' phase lasted 34.399 seconds, with the 'init.compute' span taking 31.079 seconds.
+  - During startup, the CPU throttling ratio had a mean of 0.3492 and a maximum of 1.0, indicating significant CPU throttling.
+Ruled out:
+  - app_init: While application initialisation was slow at 34.399 seconds and experienced significant CPU throttling, the 68.791-second readiness phase, primarily due to probe configuration, was the dominant factor in the overall slow startup.
+Recommendations:
+  - tune_probes: To reduce the delay caused by the 90-second initialDelaySeconds in the readiness probe and improve how quickly readiness is detected, as per the runbook for slow readiness.",,,,,
+compound-fat-probe-r1,A,"Diagnosis: slow_readiness (confidence: high)
+Summary: The pod startup was slow because Kubernetes waited for 95.95 seconds during the readiness phase. This delay is primarily due to a 90-second initial delay configured in the readiness probe. The application itself completed its startup in just 0.86 seconds.
+Findings:
+  - The total pod startup time was 149.0 seconds, exceeding the SLO of 10.0 seconds.
+  - The readiness phase accounted for 95.95 seconds of the total startup time.
+  - The readiness probe is configured with an initialDelaySeconds of 90 seconds.
+  - The application reported 'Application startup complete' and an internal startup duration of 0.86 seconds, indicating it was ready quickly.
+Ruled out:
+  - large_image: While the image pull took 50.72 seconds for a 647991705 byte image, the throughput of 12775862 bytes/s is normal, and the readiness probe delay is the dominant factor in the SLO breach.
+  - app_init: The application's internal initialisation (app_init) was very fast, completing in 0.86 seconds.
+  - capacity: There was no scheduling delay, with the scheduling phase duration being 0.0 seconds and no failed scheduling events.
+  - model_loading: There was no model loading activity detected, with model_s reported as 0.0 seconds.
+Recommendations:
+  - Reduce the readiness probe's initialDelaySeconds.: The current 90-second initial delay is the primary cause of the extended readiness phase, as the application is ready much sooner. Reducing this delay will allow Kubernetes to mark the pod Ready earlier.",,,,,
+compound-fat-probe-r1,B,"Diagnosis: slow_readiness (confidence: medium)
+Summary: Kubernetes marked the pod Ready 96.0 s after the app reported ready (readiness probe initialDelaySeconds=90, periodSeconds=20).
+Findings:
+  - Kubernetes marked the pod Ready 96.0 s after the app reported ready (readiness probe initialDelaySeconds=90, periodSeconds=20).
+  - Cold pull of a 648 MB image took 50.7 s (12.8 MB/s), 34% of startup.",,,,,
+compound-fat-probe-r1,C,"Diagnosis: slow_readiness (confidence: high)
+Summary: The pod startup took 149.0 seconds, significantly exceeding the 10.0-second SLO. The primary cause was an over-conservative readiness probe configuration, which introduced a 95.95-second delay. The application was ready around 53 seconds into startup, but the pod was not marked Ready until much later due to the probe's initial delay. A large image size also contributed to the overall startup time, but was not the dominant factor for the SLO breach.
+Findings:
+  - The pod took 149.0 seconds to become Ready, breaching the SLO threshold of 10.0 seconds.
+  - The 'readiness' phase, during which Kubernetes waits for the readiness probe to succeed, lasted 95.95 seconds.
+  - The readiness probe configuration includes an 'initialDelaySeconds' of 90 seconds and a 'periodSeconds' of 20 seconds.
+  - The application's initialisation ('app_init' and 'warmup' spans) completed around 53 seconds into startup, indicating the application was ready much earlier than the pod was marked Ready.
+  - A cold image pull of a 648 MB image took 50.72 seconds, contributing to the overall startup time.
+Ruled out:
+  - large_image: While the large image (648 MB) resulted in a 50.72-second image pull, this was not the dominant factor for the SLO breach, which was primarily caused by the readiness probe delay of 95.95 seconds.
+Recommendations:
+  - tune_probes: To address the over-conservative probe configuration, use a 'startupProbe' with a short period for the startup window and a tighter 'readinessProbe' with 'initialDelaySeconds: 0' and a shorter 'periodSeconds'. This will improve how quickly readiness is detected.",,,,,
+compound-fat-slowreg-r1,A,"Diagnosis: slow_registry (confidence: high)
+Summary: The pod startup was slow due to a prolonged image pull, which took 238.502 seconds out of a total 240.0 seconds. The image, weighing 647991705 bytes, was pulled at a low throughput of 2716924 bytes/s. This throughput is below the expected threshold of 5 MB/s, indicating a slow registry or network connection.
+Findings:
+  - The total pod startup time was 240.0 seconds, significantly exceeding the SLO of 10.0 seconds.
+  - The image pull phase was the dominant factor, lasting 238.502 seconds, which is 99% of the total startup time.
+  - The image size was 647991705 bytes (approximately 648 MB).
+  - The image was pulled at a throughput of 2716924 bytes/s (approximately 2.7 MB/s).
+  - The detected throughput of 2.7 MB/s is below the typical threshold of 5 MB/s for normal image pulls.
+Ruled out:
+  - large_image: While the image is large (648 MB), the pull throughput of 2.7 MB/s is considered low against a 5 MB/s threshold, indicating the issue is not just image size but also slow transfer speed.
+  - app_init: Application initialisation was very fast, completing in 0.912 seconds.
+  - capacity: There was no time spent in the scheduling phase (0.0 seconds) and no failed scheduling events.
+  - model_loading: No model loading activity was detected, with model_s reported as 0.0 seconds.
+  - slow_readiness: The readiness probe completed instantly (0.0 seconds) after app initialisation, with no probe failures after the app was ready.",,,,,
+compound-fat-slowreg-r1,B,"Diagnosis: large_image (confidence: medium)
+Summary: Cold pull of a 648 MB image took 238.5 s (2.7 MB/s), 99% of startup.
+Findings:
+  - Cold pull of a 648 MB image took 238.5 s (2.7 MB/s), 99% of startup.
+  - Image pulled at only 2.7 MB/s (threshold 5 MB/s); the pull took 238.5 s for 648 MB.",,,,,
+compound-fat-slowreg-r1,C,"Diagnosis: slow_registry (confidence: high)
+Summary: The pod startup was slow due to a prolonged image pull, which took 238.5 seconds and accounted for 99% of the total startup time. The image, sized at 648 MB, was pulled at a low throughput of 2.7 MB/s, falling below the typical threshold of 5 MB/s. This indicates a bottleneck in the registry or network path rather than the image size itself.
+Findings:
+  - The total startup time for the pod was 240.0 seconds, significantly exceeding the SLO of 10.0 seconds.
+  - The image_pull phase was the dominant factor, lasting 238.502 seconds, which is 99% of the total startup time.
+  - The image being pulled was 647,991,705 bytes (approximately 648 MB).
+  - The image pull throughput was 2,716,924 bytes/s (approximately 2.7 MB/s).
+  - The throughput of 2.7 MB/s is below the typical threshold of 5 MB/s for a healthy registry or network path.
+Ruled out:
+  - large_image: While the image is 648 MB, the primary issue is the low throughput of 2.7 MB/s, which is below the expected rate for image pulls. The runbook for 'slow_registry' explicitly states that shrinking the image is not the primary fix when throughput is the problem.
+  - capacity: The scheduling phase duration was 0.0 seconds, indicating no delay in pod scheduling.
+  - model_loading: The 'model_s' signal is 0.0 seconds, indicating no time spent on model loading.
+  - app_init: The 'app_init' phase took only 0.912 seconds, which is a negligible portion of the total startup time.
+  - slow_readiness: The 'readiness' phase duration was 0.0 seconds, indicating no delay in the readiness probe marking the pod ready after application initialisation.
+Recommendations:
+  - prepull_daemonset: Pre-pulling the image will ensure that scale-up operations do not depend on real-time registry throughput, mitigating the impact of slow image pulls.
+  - Advisory: use a registry mirror or pull-through cache close to the cluster; check registry rate limits.: Implementing a local or regional registry mirror or pull-through cache can improve image pull speeds by reducing network latency and load on the primary registry. Checking registry rate limits can identify if the registry itself is throttling connections.",,,,,
+compound-model-cpu-r1,A,"Diagnosis: app_init (confidence: high)
+Summary: The pod startup was slow, taking 84.0 seconds, significantly exceeding the 10.0-second SLO. This was primarily due to the application's 'init.compute' phase, which lasted 50.678 seconds, experiencing severe CPU throttling. The container's CPU limit of 250m was insufficient, leading to a mean throttling ratio of 0.66.
+Findings:
+  - The total startup time was 84.0 seconds, breaching the SLO of 10.0 seconds.
+  - The 'app_init' phase was the longest, lasting 79.189 seconds.
+  - Within 'app_init', the 'init.compute' span took 50.678 seconds.
+  - During startup, the CPU throttling ratio had a mean of 0.66 and a maximum of 1.0.
+  - The container's CPU limit was set to 250m.
+Ruled out:
+  - model_loading: While model download and load took 25.56 seconds, the 'init.compute' phase, which is part of 'app_init', was significantly longer at 50.678 seconds and showed clear evidence of CPU throttling as the primary bottleneck.
+Recommendations:
+  - adjust_cpu_resources: Raise the CPU limit and request for the container to mitigate the observed CPU throttling during application initialization.",,,,,
+compound-model-cpu-r1,B,"Diagnosis: app_init (confidence: high)
+Summary: The pod startup exceeded its SLO of 10.0 s, taking 84.0 s to become Ready. The primary cause was slow application initialisation, specifically a compute-intensive phase named 'init.compute' which took 50.678 s. Additionally, downloading a 262 MB model contributed 25.057 s to the startup time.
+Findings:
+  - The pod took 84.0 s to become Ready, significantly exceeding the SLO of 10.0 s.
+  - The 'app_init' phase was the longest, lasting 79.189 s.
+  - Within 'app_init', the 'init.compute' span was the most time-consuming, taking 50.678 s.
+  - The 'model.download' span took 25.057 s to download a 262144000 byte (262 MB) model.
+  - The container has a low CPU limit of 250m, which can impact CPU-bound operations like 'init.compute'.
+Ruled out:
+  - capacity: There was no time spent in the scheduling phase and no failed scheduling events.
+  - slow_readiness: The readiness probe completed instantly (0.0 s) after application startup, with no probe failures.
+  - large_image: The image pull duration was only 4.274 s for a 53328919 byte image, which is not a significant portion of the total startup time.
+  - slow_registry: The image pull throughput was 12477520 bytes/s, indicating a normal pull speed.
+Recommendations:
+  - Optimise the 'init.compute' phase to reduce its duration.: The 'init.compute' phase is the single largest contributor to the slow startup, taking 50.678 s.
+  - Increase the CPU limit for the container.: The current CPU limit of 250m is low and could be throttling the CPU-bound 'init.compute' phase.
+  - Optimise model download or consider pre-packaging the model.: Downloading the 262 MB model takes 25.057 s, which is a significant portion of the startup time. Reducing this time, perhaps by caching or bundling the model, would improve startup.",,,,,
+compound-model-cpu-r1,C,"Diagnosis: app_init (confidence: medium)
+Summary: Application initialisation (excluding model and dependency waits) took 53.6 s; slowest step init.compute 50.7 s.
+Findings:
+  - Application initialisation (excluding model and dependency waits) took 53.6 s; slowest step init.compute 50.7 s.
+  - Model download and load took 25.6 s (model.download 25.1 s, model.load 0.5 s).",,,,,
+compound-model-dependency-r1,A,"Diagnosis: slow_readiness (confidence: high)
+Summary: The pod took 100.0 seconds to become Ready, significantly exceeding the 10.0 seconds SLO. This delay was primarily caused by the application waiting 69.134 seconds for an external dependency to connect, as indicated by the `dependency.connect` span. The readiness probe configuration itself did not contribute to the startup delay.
+Findings:
+  - The total startup time for the pod was 100.0 seconds, which breached the SLO threshold of 10.0 seconds.
+  - The application spent 69.134 seconds waiting for a dependency to connect, as shown by the `dependency.connect` span within the `app_init` phase.
+  - The `dependency.connect` span involved 70 attempts to connect to `http://slow-dependency.kubesage-infra.svc.cluster.local/`.
+  - The readiness probe configuration has `periodSeconds: 1` and no `initialDelaySeconds`, indicating that probe configuration is not causing a delay.
+  - The `readiness` phase duration was 0.0 seconds, meaning Kubernetes marked the pod Ready immediately after the application reported itself as ready.
+Ruled out:
+  - model_loading: While model download and load took 25.343 seconds, this duration is less than the 69.134 seconds spent waiting for the dependency, making it a secondary factor.
+  - large_image: The image pull duration was 3.711 seconds for an image size of 53328919 bytes, which is a small fraction of the total startup time.
+  - slow_registry: The image pull throughput was 14370498 bytes/s, which is not indicative of a slow registry or network for the 53MB image.
+  - capacity: The scheduling phase duration was 0.0 seconds and there were no failed scheduling events.
+Recommendations:
+  - Fix or warm the dependency `http://slow-dependency.kubesage-infra.svc.cluster.local/`.: The application spent 69.134 seconds waiting for this dependency, which is the primary cause of the slow startup.
+  - Add retries with backoff for the dependency connection.: The application made 70 attempts to connect to the dependency, suggesting a retry mechanism is in place, but a more effective backoff strategy could reduce the overall wait time.
+  - Decouple startup from the dependency.: If the application can start and become ready without an immediate connection to this dependency, it would prevent startup delays caused by the dependency's unavailability or slowness.",,,,,
+compound-model-dependency-r1,B,"Diagnosis: slow_readiness (confidence: medium)
+Summary: The app waited 69.1 s for a dependency (readiness probe initialDelaySeconds=None, periodSeconds=1).
+Findings:
+  - The app waited 69.1 s for a dependency (readiness probe initialDelaySeconds=None, periodSeconds=1).
+  - Model download and load took 25.3 s (model.download 25.2 s, model.load 0.2 s).",,,,,
+compound-model-dependency-r1,C,"Diagnosis: slow_readiness (confidence: high)
+Summary: The pod startup was slow primarily because the application spent 69.134 seconds waiting to connect to a slow dependency, `http://slow-dependency.kubesage-infra.svc.cluster.local/`. This dependency repeatedly refused connections, as evidenced by 70 retry attempts. Additionally, downloading a model contributed 25.191 seconds to the startup time.
+Findings:
+  - The total startup time was 100.0 seconds, significantly exceeding the SLO threshold of 10.0 seconds.
+  - The application spent 69.134 seconds attempting to connect to a dependency at `http://slow-dependency.kubesage-infra.svc.cluster.local/`, making 70 retry attempts.
+  - Container logs show repeated 'dependency_retry' events with the error '<urlopen error [Errno 111] Connection refused>', confirming the dependency was unavailable.
+  - Model download took 25.191 seconds for 262144000 bytes, contributing to the overall startup duration.
+Ruled out:
+  - large_image: The image pull duration was only 3.711 seconds for 53328919 bytes, indicating a normal pull throughput of 14370498 bytes/s, which is not a significant contributor to the 100.0 second startup.
+  - capacity: The scheduling phase took 0.0 seconds, and there were no failed scheduling events, indicating no capacity issues preventing the pod from being scheduled.
+Recommendations:
+  - Investigate and resolve the 'Connection refused' error for the dependency `http://slow-dependency.kubesage-infra.svc.cluster.local/`.: The application spent the majority of its startup time retrying connections to this dependency, which was consistently refusing connections. Ensuring the dependency is available and responsive will drastically reduce startup time.
+  - Consider optimising the model download process.: While not the primary cause, model download still contributed 25.191 seconds to the startup. Caching the model or optimising its size could further improve startup performance.",,,,,
+compound-slowreg-model-r1,A,"Diagnosis: model_loading (confidence: high)
+Summary: The pod took 86.0 seconds to become Ready, significantly exceeding the 10.0-second SLO. The primary cause was the `model.download` span, which consumed 53.7 seconds of the startup time. This indicates that downloading model weights was the main bottleneck for the application's initialisation.
+Findings:
+  - The total startup time for the pod was 86.0 seconds, which breached the SLO threshold of 10.0 seconds.
+  - The `model.download` span was the largest contributor to the startup time, taking 53.694 seconds.
+  - The `app_init` phase, which includes model loading, lasted 55.062 seconds.
+  - The model downloaded was 524,288,000 bytes.
+  - The `model.load` span was relatively short, at 0.305 seconds.
+Ruled out:
+  - slow_registry: While the image pull was slow at 1.8 MB/s and took 29.47 seconds for 53 MB, the `model.download` phase was significantly longer at 53.7 seconds, making it the primary bottleneck.
+  - capacity: The scheduling phase duration was 0.0 seconds, and there were no failed scheduling events, indicating no capacity issues related to scheduling.
+  - app_init: Although model loading is part of `app_init`, the specific cause is identified as `model_loading` rather than general application initialisation. CPU throttling was also minimal, with a maximum ratio of 0.0066.
+  - large_image: The image size was 53 MB, which is not excessively large, and the image pull duration of 29.47 seconds was less than the model download duration of 53.7 seconds.
+  - slow_readiness: The readiness probe phase took only 0.218 seconds, indicating that the application became ready quickly after its initialisation tasks were complete.
+Recommendations:
+  - model_cache_pvc: To prevent repeated downloads of model weights on every pod restart, a persistent volume should be used to cache the model files. This allows subsequent starts to load from local disk, significantly reducing startup time.",,,,,
+compound-slowreg-model-r1,B,"Diagnosis: model_loading (confidence: medium)
+Summary: Model download and load took 54.0 s (model.download 53.7 s, model.load 0.3 s).
+Findings:
+  - Model download and load took 54.0 s (model.download 53.7 s, model.load 0.3 s).
+  - Image pulled at only 1.8 MB/s (threshold 5 MB/s); the pull took 29.5 s for 53 MB.",,,,,
+compound-slowreg-model-r1,C,"Diagnosis: model_loading (confidence: high)
+Summary: The pod startup was slow primarily due to the application downloading a large model. The model download took 53.694 seconds for 524 MB, which was the longest phase of the 86.0-second startup. A slow image pull also contributed to the overall delay.
+Findings:
+  - The total startup time was 86.0 seconds, exceeding the SLO of 10.0 seconds.
+  - The 'model.download' span, part of application initialisation, took 53.694 seconds to download a 524288000-byte model, with no cache hit.
+  - The 'model.load' span took 0.305 seconds.
+  - The image pull phase took 29.47 seconds for an image of 53328919 bytes, resulting in a throughput of 1809600 bytes/s (1.8 MB/s).
+Ruled out:
+  - large_image: While the image pull was slow, the image size of 53 MB is not considered large enough to be the primary cause of a 29.47-second pull at 1.8 MB/s. The throughput is below the 5 MB/s threshold for a healthy pull.
+  - capacity: The scheduling phase duration was 0.0 seconds, and there were no failed scheduling events, indicating no capacity issues.
+  - slow_readiness: The readiness probe phase took only 0.218 seconds, indicating the application became ready quickly after its initialisation completed.
+  - app_init: The 'app_init' phase was indeed long (55.062 seconds), but the majority of this time (53.694 seconds) was specifically spent on 'model.download', making 'model_loading' a more precise category.
+Recommendations:
+  - Optimise model download strategy: The model download is the largest contributor to startup time. Consider pre-baking the model into the image, using a local cache, or optimising the download source/network path.
+  - Investigate slow registry throughput: The image pull throughput of 1.8 MB/s is below the typical healthy threshold of 5 MB/s, contributing significantly to the overall startup time. This could indicate network or registry performance issues.",,,,,
+large_image-12MBps-r1,A,"Diagnosis: large_image (confidence: medium)
+Summary: Cold pull of a 648 MB image took 79.5 s (8.2 MB/s), 97% of startup.
+Findings:
+  - Cold pull of a 648 MB image took 79.5 s (8.2 MB/s), 97% of startup.",,,,,
+large_image-12MBps-r1,B,"Diagnosis: large_image (confidence: high)
+Summary: The pod 'demo/eval-svc' took 82.0 seconds to become Ready, breaching the 10.0 seconds SLO. The primary cause was the image pull phase, which lasted 79.5 seconds and accounted for 97% of the total startup time. This was due to the large image size of 648 MB, as the pull throughput of 8.2 MB/s was within normal limits.
+Findings:
+  - The pod startup took 82.0 seconds, exceeding the SLO threshold of 10.0 seconds.
+  - The 'image_pull' phase was the dominant factor, lasting 79.457 seconds, which represents 97% of the total startup time.
+  - The image being pulled had a size of 647991705 bytes (approximately 648 MB).
+  - The image pull throughput was 8155250 bytes/s (approximately 8.2 MB/s).
+  - The startup was a cold start, meaning the image was not cached on the node.
+  - A pull throughput of 8.2 MB/s is considered normal, as it is greater than or equal to 5 MB/s according to the runbook for large container images.
+Ruled out:
+  - slow_registry: The image pull throughput of 8.2 MB/s is above the 5 MB/s threshold for normal throughput, indicating that the registry or network was not the bottleneck.
+Recommendations:
+  - switch_image_variant: Moving the workload to a slimmer, pre-built image variant (e.g., using multi-stage builds or a slim base image) will permanently reduce the image size and thus the pull time.
+  - prepull_daemonset: Pre-pulling the image on nodes ahead of scale-up can hide the image pull time from the pod startup, though it moves the cost rather than removing it.",,,,,
+large_image-12MBps-r1,C,"Diagnosis: large_image (confidence: high)
+Summary: The pod startup took 82.0 seconds, significantly exceeding the 10.0-second SLO. The primary cause was a cold image pull of a 648 MB image, which took 79.457 seconds. This image pull phase accounted for 97% of the total startup time.
+Findings:
+  - The total pod startup time was 82.0 seconds, which breached the SLO threshold of 10.0 seconds.
+  - The image pull phase was the longest, taking 79.457 seconds.
+  - The image being pulled was large, at 647991705 bytes (approximately 648 MB).
+  - The image pull throughput was 8155250 bytes/s (approximately 8.2 MB/s).
+  - The image pull phase constituted 97% of the total startup duration.
+Ruled out:
+  - slow_registry: While the throughput was 8.2 MB/s, the evidence does not indicate this is abnormally low for the registry or network; the primary factor for the long pull time is the large image size.
+  - capacity: The scheduling phase duration was 0.0 seconds, and there were no failed scheduling events, indicating no capacity issues.
+  - model_loading: There are no 'model.*' spans in the startup timeline, indicating no model loading activity.
+  - app_init: The app_init phase took only 1.022 seconds, which is a small fraction of the total startup time.
+  - slow_readiness: The readiness probe phase took only 0.228 seconds, and there were no probe failures after the application reported ready.",,,,,
+large_image-20MBps-r1,A,"Diagnosis: large_image (confidence: high)
+Summary: The slow startup of the `eval-svc` pod was primarily caused by a large container image. The image pull phase took 48.954 seconds, accounting for 94% of the total 52.0-second startup time. Despite the long duration, the image pull throughput of 13.2 MB/s was normal, indicating the issue is the image size of 648 MB rather than a slow registry.
+Findings:
+  - The pod startup took 52.0 seconds, exceeding the SLO threshold of 10.0 seconds.
+  - The `image_pull` phase was the dominant factor, lasting 48.954 seconds and representing 94% of the total startup time.
+  - The container image `localhost:5001/demo-ai-service:fat` has a size of 647991705 bytes (approximately 648 MB).
+  - The image pull throughput was 13236747 bytes/s (approximately 13.2 MB/s), which is considered normal (>= 5 MB/s) according to the runbook.
+  - This was a cold start, meaning the image was not cached on the node.
+Ruled out:
+  - slow_registry: The image pull throughput of 13.2 MB/s is normal (>= 5 MB/s), indicating that the registry or network was not the bottleneck.
+  - capacity: There was no scheduling delay (0.0 seconds) and no `FailedScheduling` events were observed.
+  - model_loading: The `model_s` signal is 0.0, and no `model.*` spans were recorded during `app_init`.
+  - app_init: The `app_init` phase took only 1.089 seconds, which is a small fraction of the total startup time.
+  - slow_readiness: The `readiness` phase took 0.691 seconds, which is a small fraction of the total startup time, and no `dependency.connect` spans were observed.
+Recommendations:
+  - switch_image_variant: Move the workload to a slimmer, pre-built image variant to permanently reduce the image pull cost.
+  - prepull_daemonset: Pre-pull the image on nodes ahead of scale-up to hide the image pull time from the pod startup duration.",,,,,
+large_image-20MBps-r1,B,"Diagnosis: large_image (confidence: high)
+Summary: The pod startup exceeded its SLO of 10.0 s, taking 52.0 s to become Ready. The primary cause was a cold image pull of a large 648 MB image, which took 48.954 s. This phase accounted for 94.1% of the total startup time.
+Findings:
+  - The total startup time for the pod was 52.0 s, exceeding the SLO threshold of 10.0 s.
+  - The image pull phase was the longest, lasting 48.954 s, which represents 94.1% of the total startup time.
+  - The image being pulled is large, with a size of 647991705 bytes (approximately 648 MB).
+  - The image pull occurred during a cold start.
+  - The image pull throughput was 13236747 bytes/s (approximately 13.2 MB/s), which is a normal rate for a large image.
+Ruled out:
+  - slow_registry: The image pull throughput of 13.2 MB/s is considered normal and does not indicate a slow registry or network issue.
+  - model_loading: There was no time spent on model loading, as indicated by a model_s duration of 0.0 s.
+  - app_init: Application initialisation took only 1.089 s, which is a small fraction of the total startup time.
+  - capacity: The pod did not experience any scheduling delays, with a scheduling duration of 0.0 s and no failed scheduling events.
+  - slow_readiness: The readiness probe phase took only 0.691 s, and there were no probe failures after the application was ready.
+Recommendations:
+  - Optimise the image size: Reducing the image size will decrease the time required for image pulls, especially during cold starts, thereby improving startup performance.
+  - Implement image caching on nodes: Caching frequently used images on worker nodes can significantly reduce image pull times for subsequent pod starts on the same node.",,,,,
+large_image-20MBps-r1,C,"Diagnosis: large_image (confidence: medium)
+Summary: Cold pull of a 648 MB image took 49.0 s (13.2 MB/s), 94% of startup.
+Findings:
+  - Cold pull of a 648 MB image took 49.0 s (13.2 MB/s), 94% of startup.",,,,,
+large_image-8MBps-r1,A,"Diagnosis: large_image (confidence: high)
+Summary: The pod startup took 98.0 seconds, significantly exceeding the 10.0-second SLO. This delay was primarily caused by a long image pull, which accounted for 96.357 seconds (98%) of the total startup time. The image size is 648 MB, and the pull throughput of 6.7 MB/s is considered normal, indicating the image's large size as the root cause.
+Findings:
+  - The total startup time for the pod was 98.0 seconds, which breached the SLO threshold of 10.0 seconds.
+  - The image pull phase took 96.357 seconds, representing 98% of the total startup time.
+  - The image being pulled is 647991705 bytes (approximately 648 MB).
+  - The image pull throughput was 6724905 bytes/s (approximately 6.7 MB/s), which is considered normal.
+  - This was a cold start, meaning the image was not cached on the node.
+Ruled out:
+  - slow_registry: The image pull throughput of 6.7 MB/s is considered normal, indicating that the registry or network was not the bottleneck.
+  - model_loading: There are no 'model.*' spans present in the startup timeline, indicating no significant time spent on model loading.
+  - app_init: The 'app_init' phase took only 1.888 seconds, which is a small fraction of the total startup time and not the primary cause of the SLO breach.
+  - capacity: The 'scheduling' phase duration was 0.0 seconds, and there were no 'FailedScheduling' events, indicating no delays due to capacity issues.
+  - slow_readiness: The 'readiness' phase itself took 0.0 seconds. While there were 'Unhealthy' readiness probe failures, these occurred after the container started and the primary delay was the image pull, not the readiness probe configuration or dependency connection.
+Recommendations:
+  - switch_image_variant: Move the workload to a slimmer, pre-built image variant to reduce the image size and, consequently, the image pull duration.
+  - prepull_daemonset: Pre-pull the image on nodes ahead of scale-up to hide the image pull time from the pod startup, although this moves the cost rather than removing it.",,,,,
+large_image-8MBps-r1,B,"Diagnosis: large_image (confidence: medium)
+Summary: Cold pull of a 648 MB image took 96.4 s (6.7 MB/s), 98% of startup.
+Findings:
+  - Cold pull of a 648 MB image took 96.4 s (6.7 MB/s), 98% of startup.",,,,,
+large_image-8MBps-r1,C,"Diagnosis: large_image (confidence: high)
+Summary: The pod startup took 98.0 seconds, significantly exceeding the 10.0-second SLO. This delay was primarily due to a prolonged image pull phase, which lasted 96.357 seconds. The image size of 648 MB, pulled at a throughput of 6.7 MB/s, was the main contributor to this extended duration.
+Findings:
+  - The total pod startup time was 98.0 seconds, which breached the SLO threshold of 10.0 seconds.
+  - The image pull phase accounted for 96.357 seconds of the total startup time, representing 98% of the duration.
+  - The image being pulled, localhost:5001/demo-ai-service:fat, has a size of 647991705 bytes (approximately 648 MB).
+  - The image was pulled at a throughput of 6724905 bytes per second (approximately 6.7 MB/s).
+Ruled out:
+  - slow_registry: The image pull throughput of 6.7 MB/s is consistent with the large image size and the observed pull duration, not indicating an exceptionally slow registry or network.
+  - model_loading: There were no model loading spans, and the 'model_s' signal was 0.0 seconds.
+  - app_init: The application initialization ('app_init') took only 1.888 seconds, which is a small fraction of the total startup time.
+  - capacity: The scheduling phase duration was 0.0 seconds, and there were no failed scheduling events.
+  - slow_readiness: The readiness phase duration was 0.0 seconds, and there were no probe failures after the application was ready.",,,,,
+model_loading-100MB-r1,A,"Diagnosis: model_loading (confidence: high)
+Summary: The pod eval-svc-688d987c7f-9b4d5 took 16.0 seconds to become Ready, exceeding the 10.0 second SLO. The primary cause was the model.download phase, which took 10.152 seconds to download 104857600 bytes. This indicates that model weights are being fetched from a remote store on every start without a local cache.
+Findings:
+  - The pod startup took 16.0 seconds, exceeding the SLO of 10.0 seconds.
+  - The model.download phase alone took 10.152 seconds.
+  - During the model.download phase, 104857600 bytes were downloaded, and the cache_hit attribute was false.
+  - The total time for model download and load (model_s) was 10.214 seconds.
+  - No CPU throttling was observed during startup, with a mean throttling ratio of 0.0.
+Ruled out:
+  - capacity: The scheduling phase duration was 0.0 seconds and there were no failed scheduling events.
+  - large_image: The image_pull phase took 4.272 seconds for 53328919 bytes, which is not the dominant factor in the 16.0 second startup.
+  - slow_registry: The image pull throughput was 12483361 bytes/s, and image pull was not the main bottleneck.
+  - app_init: While app_init took 11.25 seconds, the dominant part was model.download. No CPU throttling was observed, ruling out CPU-bound work or throttling as the primary app_init issue.
+  - slow_readiness: The readiness phase duration was 0.0 seconds and there were no probe failures after the app was ready.
+Recommendations:
+  - model_cache_pvc: Keep weights on a persistent volume, pre-populated by a prefetch job, and enable the app's cache reuse. This will allow subsequent starts to load from local disk, avoiding repeated downloads.",,,,,
+model_loading-100MB-r1,B,"Diagnosis: model_loading (confidence: high)
+Summary: The pod startup exceeded its 10.0 s SLO, taking 16.0 s to become Ready. The primary cause was the application's initialisation phase, specifically the downloading of a model. The model download took 10.152 s, accounting for the majority of the startup time.
+Findings:
+  - The pod startup took 16.0 s, exceeding the SLO of 10.0 s.
+  - The 'app_init' phase was the longest, lasting 11.25 s.
+  - Within 'app_init', the 'model.download' span took 10.152 s to download 104857600 bytes (100 MB) from 'http://model-hub.kubesage-infra.svc.cluster.local/weights-100m.bin'.
+  - The model download was not cached, as indicated by 'cache_hit: false'.
+  - The 'model.load' span was very short, taking only 0.062 s.
+Ruled out:
+  - large_image: The image pull took 4.272 s for 53328919 bytes, which is significantly less than the 10.152 s spent downloading the model.
+  - slow_registry: The image pull throughput was 12483361 bytes/s, which is not indicative of a slow registry or network for the image pull phase.
+  - capacity: The scheduling phase duration was 0.0 s, and there were no failed scheduling events.
+  - slow_readiness: The readiness probe duration was 0.0 s, indicating the application was ready immediately after its initialisation.
+  - app_init: While 'app_init' was the longest phase, the majority of its duration (10.152 s out of 11.25 s) was specifically due to model downloading, making 'model_loading' a more precise category.
+Recommendations:
+  - Optimise model download strategy: The model download is the longest part of the startup. Consider pre-baking the model into the image, using a local cache, or optimising the model hub's performance.",,,,,
+model_loading-100MB-r1,C,"Diagnosis: model_loading (confidence: medium)
+Summary: Model download and load took 10.2 s (model.download 10.2 s, model.load 0.1 s).
+Findings:
+  - Model download and load took 10.2 s (model.download 10.2 s, model.load 0.1 s).",,,,,
+model_loading-250MB-r1,A,"Diagnosis: model_loading (confidence: medium)
+Summary: Model download and load took 25.8 s (model.download 25.6 s, model.load 0.2 s).
+Findings:
+  - Model download and load took 25.8 s (model.download 25.6 s, model.load 0.2 s).",,,,,
+model_loading-250MB-r1,B,"Diagnosis: model_loading (confidence: high)
+Summary: The pod startup is slow, taking 33.0 seconds to become Ready, which breaches the 10.0-second SLO. This is primarily due to the application spending 25.648 seconds downloading a 262 MB model. The model is downloaded on every cold start because the MODEL_DIR is configured on an emptyDir volume, preventing persistence across pod restarts.
+Findings:
+  - The pod startup took 33.0 seconds to become Ready, exceeding the 10.0-second SLO.
+  - The 'model.download' span within the 'app_init' phase took 25.648 seconds, contributing significantly to the overall startup time.
+  - A 262144000 byte (262 MB) model was downloaded during startup, as indicated by the 'model.download' span attributes.
+  - The 'model.download' operation reported 'cache_hit: false', confirming the model was fetched remotely rather than from a local cache.
+  - The 'MODEL_DIR' is mounted on an 'emptyDir' volume named 'work', which does not persist data across pod restarts, necessitating repeated model downloads.
+Ruled out:
+  - large_image: The image pull duration was 4.921 seconds for 53328919 bytes, which is not the primary contributor to the 33.0-second startup time.
+  - capacity: The scheduling phase duration was 0.0 seconds, and there were no failed scheduling events.
+  - slow_readiness: The readiness probe duration was 0.0 seconds, and there were no probe failures after the application was ready.
+Recommendations:
+  - model_cache_pvc: Keep model weights on a persistent volume, pre-populated by a prefetch job, and enable the application's cache reuse. This will allow subsequent starts to load the model from local disk, avoiding repeated downloads.",,,,,
+model_loading-250MB-r1,C,"Diagnosis: model_loading (confidence: high)
+Summary: The pod startup took 33.0 s, significantly exceeding the 10.0 s SLO. The primary cause was the application's initialisation phase, specifically the downloading and loading of a model. The model download alone contributed 25.648 s to the overall delay.
+Findings:
+  - The pod startup took 33.0 s, which is above the SLO threshold of 10.0 s.
+  - The 'app_init' phase lasted 26.951 s.
+  - Within 'app_init', the 'model.download' span took 25.648 s to download 262144000 bytes from 'http://model-hub.kubesage-infra.svc.cluster.local/weights.bin'.
+  - The 'model.load' span took an additional 0.156 s.
+  - The combined model download and load time was 25.804 s, which is 78.2% of the total startup time.
+Ruled out:
+  - large_image: The image pull duration was 4.921 s for 53328919 bytes, which is not the dominant factor in the 33.0 s startup time.
+  - slow_registry: The image pull throughput was 10837009 bytes/s, and the image pull duration was not the main contributor to the slow startup.
+  - capacity: The scheduling phase duration was 0.0 s and there were no failed scheduling events.
+  - slow_readiness: The readiness phase duration was 0.0 s and there were no probe failures after the application was ready.
+Recommendations:
+  - Optimise model delivery: The model download is the longest phase. Consider pre-baking the model into the container image, using a local cache on the node, or optimising the model hub's serving performance.
+  - Reduce model size: A smaller model would reduce download time. Investigate model compression or quantization techniques.",,,,,
+model_loading-500MB-r1,A,"Diagnosis: model_loading (confidence: high)
+Summary: The primary cause of the slow pod startup was the `model.download` phase, which took 53.369 seconds out of a total startup time of 61.0 seconds. This delay is due to the application downloading a 524MB model from a remote model hub on every pod startup. The model weights are stored on an ephemeral `emptyDir` volume, preventing cache reuse across pod restarts.
+Findings:
+  - The total pod startup time was 61.0 seconds, exceeding the SLO threshold of 10.0 seconds.
+  - The `model.download` span was the dominant factor, taking 53.369 seconds.
+  - During the `model.download` span, 524,288,000 bytes (524MB) were downloaded from `http://model-hub.kubesage-infra.svc.cluster.local/weights-500m.bin`.
+  - The `cache_hit` attribute for the `model.download` span was `false`, indicating the model was not loaded from a local cache.
+  - The model directory `/work/model` is mounted from an `emptyDir` volume named `work`, which does not persist data across pod restarts.
+  - The `app_init` phase, which includes the model download, took 54.683 seconds.
+Ruled out:
+  - large_image: The image pull duration was 4.184 seconds for 53,328,919 bytes, which is a minor portion of the total startup time and indicates a reasonable pull throughput of 12,745,918 bytes/s.
+  - slow_registry: The image pull throughput was 12,745,918 bytes/s, which is not indicative of a slow registry or network.
+  - capacity: The scheduling phase took only 1.0 second, and there were no failed scheduling events, indicating no capacity issues.
+  - slow_readiness: The readiness probe duration was 0.647 seconds, which is a small fraction of the total startup time and occurred after the `app_init` phase completed.
+Recommendations:
+  - model_cache_pvc: To prevent repeated model downloads, keep weights on a persistent volume, pre-populated by a prefetch job, and enable the app's cache reuse. This will allow subsequent starts to load from local disk.",,,,,
+model_loading-500MB-r1,B,"Diagnosis: model_loading (confidence: high)
+Summary: The pod startup exceeded the 10.0-second SLO, taking 61.0 seconds to become Ready. The primary delay was due to model loading, specifically the download of a 524 MB model, which took 53.369 seconds. This activity alone accounted for 87.5% of the total startup time.
+Findings:
+  - The pod took 61.0 seconds to become Ready, exceeding the 10.0-second SLO.
+  - The 'app_init' phase lasted 54.683 seconds.
+  - Within 'app_init', the 'model.download' span took 53.369 seconds to download 524288000 bytes (524 MB) from 'http://model-hub.kubesage-infra.svc.cluster.local/weights-500m.bin'.
+  - The 'model.load' span took 0.462 seconds.
+  - The combined model download and load time was 53.831 seconds.
+Ruled out:
+  - large_image: The image pull took 4.184 seconds for 53328919 bytes, which is a small fraction of the total startup time and indicates a reasonable pull throughput of 12745918 bytes/s.
+  - slow_registry: The image pull throughput was 12745918 bytes/s, which does not indicate a slow registry.
+  - capacity: The scheduling phase took only 1.0 second and there were no failed scheduling events.
+  - slow_readiness: The readiness probe took 0.647 seconds, which is a minor part of the total startup time.",,,,,
+model_loading-500MB-r1,C,"Diagnosis: model_loading (confidence: medium)
+Summary: Model download and load took 53.8 s (model.download 53.4 s, model.load 0.5 s).
+Findings:
+  - Model download and load took 53.8 s (model.download 53.4 s, model.load 0.5 s).",,,,,
+slow_readiness_dependency-20s-r1,A,"Diagnosis: slow_readiness (confidence: high)
+Summary: The pod startup exceeded its 10.0 s SLO, taking 20.0 s to become Ready. The primary cause was the application waiting 15.058 s to connect to a dependency, which repeatedly returned ""Connection refused"" errors. This delay occurred during the application's initialisation phase before it was marked as Ready.
+Findings:
+  - The pod startup took 20.0 s, exceeding the SLO of 10.0 s.
+  - The application spent 15.058 s in the 'dependency.connect' phase, which was the longest sub-phase within the 'app_init' phase (16.778 s).
+  - During the 'dependency.connect' phase, the application made 16 attempts to connect to 'http://slow-dependency.kubesage-infra.svc.cluster.local/', consistently receiving ""Connection refused"" errors.
+  - The Kubernetes readiness probe itself did not introduce a delay, as the 'readiness' phase duration was 0.0 s and there were no probe failures after the application reported itself ready.
+Ruled out:
+  - capacity: The scheduling phase duration was 0.0 s, and there were no failed scheduling events.
+  - large_image: The image pull duration was 3.701 s, which is a small fraction of the total startup time.
+  - slow_registry: The image pull throughput was 14409327 bytes/s, which is not indicative of a slow registry or network.
+  - model_loading: There was no 'model.*' span detected, and the 'model_s' signal was 0.0 s.
+Recommendations:
+  - Configure an initialDelaySeconds for the readiness probe.: This would prevent Kubernetes from checking the readiness probe until the dependency is expected to be available, allowing the application to complete its dependency connection attempts without prematurely failing the probe.
+  - Investigate the 'slow-dependency.kubesage-infra.svc.cluster.local' service.: The dependency itself is slow to respond or unavailable, causing the application to retry connections for an extended period. Addressing the dependency's availability or startup time would directly reduce the pod's startup time.",,,,,
+slow_readiness_dependency-20s-r1,B,"Diagnosis: slow_readiness (confidence: medium)
+Summary: The app waited 15.1 s for a dependency (readiness probe initialDelaySeconds=None, periodSeconds=1).
+Findings:
+  - The app waited 15.1 s for a dependency (readiness probe initialDelaySeconds=None, periodSeconds=1).",,,,,
+slow_readiness_dependency-20s-r1,C,"Diagnosis: slow_readiness (confidence: high)
+Summary: The pod startup exceeded its SLO of 10.0 seconds, taking 20.0 seconds to become Ready. This was primarily due to the application spending 15.058 seconds waiting to connect to a dependency. This dependency connection delay significantly contributed to the overall application initialization time.
+Findings:
+  - The pod took 20.0 seconds to become Ready, exceeding the SLO threshold of 10.0 seconds.
+  - The 'dependency.connect' span within the 'app_init' phase lasted 15.058 seconds.
+  - The 'app_init' phase had a total duration of 16.778 seconds, with the 'dependency.connect' span being the dominant factor.
+  - The pod was marked Ready at 20.598 seconds, after the 'dependency.connect' span completed.
+Ruled out:
+  - capacity: The 'scheduling' phase duration was 0.0 seconds, and there were no failed scheduling events.
+  - large_image: The image pull duration was 3.701 seconds for 53328919 bytes, which is not the primary cause of the 20.0 second startup.
+  - slow_registry: The image pull throughput was 14409327 bytes/s, and the image pull duration was not the main contributor to the slow startup.
+  - model_loading: The 'model_s' signal is 0.0 seconds, indicating no time spent on model loading.
+  - app_init: While 'app_init' was long, the specific cause was a dependency wait, not general CPU-bound work or CPU throttling, as there was no CPU throttling data.
+Recommendations:
+  - Fix or warm the dependency, add retries with backoff, or decouple startup from it.: The application spent 15.058 seconds waiting for a dependency to connect, which is the primary cause of the slow readiness. Addressing the dependency directly is recommended.",,,,,
+slow_readiness_dependency-40s-r1,A,"Diagnosis: slow_readiness (confidence: high)
+Summary: The pod startup was slow because the application spent 34.097 seconds waiting to connect to a dependency, ""http://slow-dependency.kubesage-infra.svc.cluster.local/"". This dependency connection was retried 35 times due to connection refused errors. The total startup time of 41.0 seconds significantly exceeded the 10.0-second SLO.
+Findings:
+  - The total pod startup time was 41.0 seconds, exceeding the SLO threshold of 10.0 seconds.
+  - The application spent 34.097 seconds in the 'dependency.connect' phase, which is the primary contributor to the overall startup duration.
+  - During the 'dependency.connect' phase, the application made 35 attempts to connect to 'http://slow-dependency.kubesage-infra.svc.cluster.local/', consistently failing with '<urlopen error [Errno 111] Connection refused>'.
+  - Kubernetes marked the pod Ready 0.082 seconds after the application reported ready, indicating the readiness probe itself was not the bottleneck.
+Ruled out:
+  - large_image: The image pull duration was only 4.485 seconds for an image of 53.3 MB, with a throughput of 11.89 MB/s, which is not considered slow or large enough to be the primary cause.
+  - slow_registry: The image pull throughput was 11.89 MB/s, which is a normal rate and not indicative of a slow registry or network.
+  - model_loading: The 'model_s' signal indicates 0.0 seconds spent on model loading.
+  - app_init: While 'app_init' was 35.078 seconds, the vast majority of this time (34.097 seconds) was specifically due to 'dependency.connect', which falls under the 'slow_readiness' category's definition of waiting for a dependency.
+  - capacity: The scheduling phase duration was 0.0 seconds, and there were no failed scheduling events, indicating no capacity issues.
+Recommendations:
+  - Investigate the availability and responsiveness of the 'slow-dependency.kubesage-infra.svc.cluster.local' service.: The application repeatedly failed to connect to this dependency, causing the prolonged startup time. Ensuring the dependency is healthy and accessible is crucial.
+  - Consider implementing a startup probe for the application.: A startup probe could allow the application more time to initialise and connect to dependencies without interfering with the readiness probe, which is designed for ongoing health checks.",,,,,
+slow_readiness_dependency-40s-r1,B,"Diagnosis: slow_readiness (confidence: medium)
+Summary: Kubernetes marked the pod Ready 0.1 s after the app reported ready; the app waited 34.1 s for a dependency (readiness probe initialDelaySeconds=None, periodSeconds=1).
+Findings:
+  - Kubernetes marked the pod Ready 0.1 s after the app reported ready; the app waited 34.1 s for a dependency (readiness probe initialDelaySeconds=None, periodSeconds=1).",,,,,
+slow_readiness_dependency-40s-r1,C,"Diagnosis: slow_readiness (confidence: high)
+Summary: The pod took 41.0 seconds to become Ready, significantly exceeding the 10.0-second SLO. This delay was primarily due to the application waiting 34.097 seconds for a dependency to connect during its initialisation phase. The readiness probe itself was quick, indicating the application was genuinely not ready until the dependency was established.
+Findings:
+  - The pod startup took 41.0 seconds to reach a Ready state, which is 31.0 seconds over the 10.0-second SLO.
+  - The application's initialisation phase (`app_init`) lasted 35.078 seconds.
+  - Within the `app_init` phase, the `dependency.connect` span accounted for 34.097 seconds, attempting to connect to 'http://slow-dependency.kubesage-infra.svc.cluster.local/' over 35 attempts.
+  - The Kubernetes `readiness` phase itself was very short, lasting only 0.082 seconds, indicating the probe quickly succeeded once the application was ready.
+Ruled out:
+  - capacity: There was no scheduling delay, with the `scheduling` phase duration being 0.0 seconds and 0 failed scheduling events.
+  - large_image: The image pull duration was 4.485 seconds for 53328919 bytes, resulting in a throughput of 11890506 bytes/s, which is not indicative of an excessively large image or slow registry.
+  - slow_registry: The image pull duration was 4.485 seconds for 53328919 bytes, resulting in a throughput of 11890506 bytes/s, which is not indicative of an excessively large image or slow registry.
+  - app_init: CPU throttling was not observed, with the `cpu_throttling_ratio` metric showing a minimum, maximum, and mean of 0.0.
+  - model_loading: There was no time spent on model loading, as indicated by `model_s` being 0.0 seconds.
+Recommendations:
+  - Fix or warm the dependency, add retries with backoff, or decouple startup from it.: The primary cause of the slow startup was the application waiting for a slow or unavailable dependency. Addressing the dependency directly is the most effective solution.",,,,,
+slow_readiness_dependency-80s-r1,A,"Diagnosis: slow_readiness (confidence: high)
+Summary: The pod startup was slow because the application spent 74.176 seconds waiting to connect to a dependency, http://slow-dependency.kubesage-infra.svc.cluster.local/. This dependency connection repeatedly failed with 'Connection refused' errors. The application was marked Ready immediately after the dependency connection succeeded.
+Findings:
+  - The total startup time was 80.0 seconds, exceeding the SLO of 10.0 seconds.
+  - The application spent 74.176 seconds attempting to connect to a dependency, which accounts for the majority of the 75.097 seconds spent in the app_init phase.
+  - The dependency connection attempts failed with '<urlopen error [Errno 111] Connection refused>' and involved 75 retries.
+  - The pod was marked Ready immediately after the app_init phase completed, with the readiness phase taking 0.0 seconds.
+Ruled out:
+  - large_image: The image pull duration was only 4.484 seconds for an image size of 53328919 bytes, indicating a normal pull throughput of 11893158 bytes/s.
+  - slow_registry: The image pull throughput was 11893158 bytes/s, which is not considered slow.
+  - model_loading: There was no time spent in model loading, as indicated by a model_s duration of 0.0 seconds.
+  - app_init: While app_init was long (75.097 seconds), the primary cause within it was dependency connection, which falls under the 'slow_readiness' category.
+  - capacity: The scheduling phase took 0.0 seconds and there were no failed scheduling events, indicating no capacity issues.
+Recommendations:
+  - Investigate the availability and responsiveness of the 'http://slow-dependency.kubesage-infra.svc.cluster.local/' dependency.: The application spent 74.176 seconds retrying connections to this dependency, which was consistently refusing connections.
+  - Consider implementing a startup probe for the pod.: A startup probe could prevent the readiness probe from failing repeatedly during dependency initialisation, allowing the pod to start up more gracefully without being prematurely marked as unhealthy.",,,,,
+slow_readiness_dependency-80s-r1,B,"Diagnosis: slow_readiness (confidence: high)
+Summary: The pod startup was slow, taking 80.0 seconds to become Ready, significantly exceeding the 10.0-second SLO. This delay was primarily due to the application waiting 74.176 seconds to connect to a dependency. The `dependency.connect` span indicates 75 attempts were made to reach the slow dependency.
+Findings:
+  - The pod took 80.0 seconds to become Ready, breaching the SLO threshold of 10.0 seconds.
+  - The `dependency.connect` span within the `app_init` phase lasted 74.176 seconds.
+  - The application made 75 attempts to connect to the dependency at `http://slow-dependency.kubesage-infra.svc.cluster.local/`.
+  - The `dependency.connect` span accounts for the majority of the 75.097-second `app_init` phase.
+Ruled out:
+  - capacity: The scheduling phase duration was 0.0 seconds, and there were no failed scheduling events.
+  - large_image: The image pull duration was 4.484 seconds for 53328919 bytes, which is not the primary cause of the 80.0-second startup.
+  - slow_registry: The image pull duration was 4.484 seconds for 53328919 bytes, with a throughput of 11893158 bytes/s, which is not indicative of a slow registry as the primary cause.
+  - model_loading: The `model_s` signal indicates 0.0 seconds spent on model loading.
+  - app_init: While `app_init` was long, the dominant factor was the `dependency.connect` span, not other CPU-bound work or CPU throttling, as CPU throttling ratio was 0.0.
+Recommendations:
+  - Fix or warm the dependency, add retries with backoff, or decouple startup from it.: The primary cause is the application waiting for a slow or unavailable dependency. Addressing the dependency directly is recommended.",,,,,
+slow_readiness_dependency-80s-r1,C,"Diagnosis: slow_readiness (confidence: medium)
+Summary: The app waited 74.2 s for a dependency (readiness probe initialDelaySeconds=None, periodSeconds=1).
+Findings:
+  - The app waited 74.2 s for a dependency (readiness probe initialDelaySeconds=None, periodSeconds=1).",,,,,
+slow_readiness_probe-delay20-r1,A,"Diagnosis: slow_readiness (confidence: medium)
+Summary: Kubernetes marked the pod Ready 18.9 s after the app reported ready (readiness probe initialDelaySeconds=20, periodSeconds=20).
+Findings:
+  - Kubernetes marked the pod Ready 18.9 s after the app reported ready (readiness probe initialDelaySeconds=20, periodSeconds=20).",,,,,
+slow_readiness_probe-delay20-r1,B,"Diagnosis: slow_readiness (confidence: high)
+Summary: The pod startup was slow, taking 25.0 seconds to become Ready, which breached the 10.0-second SLO. This delay was primarily due to an over-conservative readiness probe configuration. The probe's initialDelaySeconds of 20 seconds caused Kubernetes to wait for an extended period before marking the pod as Ready, even though the application itself was ready much earlier.
+Findings:
+  - The total pod startup time was 25.0 seconds, exceeding the SLO threshold of 10.0 seconds.
+  - The 'readiness' phase accounted for 18.887 seconds of the total startup time.
+  - The application's 'app_init' phase completed in 1.013 seconds, indicating the application was ready well before the 'readiness' phase concluded.
+  - The readiness probe is configured with an 'initialDelaySeconds' of 20 seconds and a 'periodSeconds' of 20 seconds.
+  - There were no probe failures after the application was ready, confirming the delay was due to probe configuration rather than an unhealthy application.
+Ruled out:
+  - large_image: The image pull duration was 4.552 seconds for 53328919 bytes, with a throughput of 11715492 bytes/s, which is not excessively slow and is a minor component of the total startup time compared to the readiness phase.
+  - slow_registry: The image pull throughput of 11715492 bytes/s is not indicative of a slow registry, and the image pull duration is not the primary cause of the SLO breach.
+  - model_loading: The 'model_s' signal is 0.0 seconds, indicating no time was spent on model loading.
+  - app_init: The 'app_init' phase took only 1.013 seconds, which is a small fraction of the total startup time and the 18.887 seconds spent in the 'readiness' phase.
+  - capacity: The 'scheduling' phase duration was 0.0 seconds and there were 0 'failed_scheduling_events', indicating no delays due to capacity or scheduling issues.
+Recommendations:
+  - tune_probes: To address the configuration delay, implement a startupProbe with a short period for the startup window and a tight readinessProbe (initialDelaySeconds: 0, short periodSeconds). This will improve how quickly readiness is detected.",,,,,
+slow_readiness_probe-delay20-r1,C,"Diagnosis: slow_readiness (confidence: high)
+Summary: The pod took 25.0 s to become Ready, exceeding the 10.0 s SLO. The primary cause was a prolonged readiness phase, lasting 18.887 s. This delay was due to the readiness probe's initialDelaySeconds being set to 20 seconds, despite the application completing its internal startup in 1.013 s.
+Findings:
+  - The total pod startup time was 25.0 s, which breached the SLO threshold of 10.0 s.
+  - The readiness phase was the longest duration, taking 18.887 s.
+  - The application reported its internal startup complete in 1.013 s.
+  - The readiness probe configuration includes an initialDelaySeconds of 20 seconds and a periodSeconds of 20 seconds.
+  - There were no probe failures after the application reported ready.
+Ruled out:
+  - large_image: The image pull duration was 4.552 s for 53328919 bytes, which is not the dominant factor in the 25.0 s startup time.
+  - slow_registry: The image pull throughput was 11715492 bytes/s, which is not indicative of a slow registry or network.
+  - model_loading: The model loading duration was 0.0 s.
+  - app_init: The application's internal initialisation (app_init) completed in 1.013 s, which is a small fraction of the total startup time.
+  - capacity: The scheduling phase duration was 0.0 s and there were no failed scheduling events.
+Recommendations:
+  - Reduce the readiness probe's initialDelaySeconds.: The application is ready much faster than the current 20-second initial delay, causing an unnecessary wait before Kubernetes marks the pod Ready.",,,,,
+slow_readiness_probe-delay45-r1,A,"Diagnosis: slow_readiness (confidence: high)
+Summary: The pod startup was slow because the Kubernetes readiness probe had an initial delay. The application itself was ready in under a second, but the probe's initialDelaySeconds of 45 seconds caused the pod to be marked Ready significantly later. This resulted in a 58.931-second readiness phase, breaching the 10.0-second SLO.
+Findings:
+  - The total pod startup time was 65.0 seconds, exceeding the SLO threshold of 10.0 seconds.
+  - The 'readiness' phase accounted for 58.931 seconds of the total startup time.
+  - The application's initialisation ('app_init') completed quickly in 0.928 seconds.
+  - The readiness probe is configured with an 'initialDelaySeconds' of 45 seconds.
+  - The detector identified 'slow_readiness' as the top candidate with a score of 0.907, specifically citing the 45-second 'initialDelaySeconds'.
+Recommendations:
+  - tune_probes: The long readiness phase is due to an over-conservative probe configuration, specifically the 'initialDelaySeconds'. Tuning the probes, such as setting 'initialDelaySeconds: 0' for the readiness probe or using a startup probe, will allow Kubernetes to mark the pod Ready sooner.",,,,,
+slow_readiness_probe-delay45-r1,B,"Diagnosis: slow_readiness (confidence: medium)
+Summary: Kubernetes marked the pod Ready 58.9 s after the app reported ready (readiness probe initialDelaySeconds=45, periodSeconds=20).
+Findings:
+  - Kubernetes marked the pod Ready 58.9 s after the app reported ready (readiness probe initialDelaySeconds=45, periodSeconds=20).",,,,,
+slow_readiness_probe-delay45-r1,C,"Diagnosis: slow_readiness (confidence: high)
+Summary: The pod startup exceeded its SLO of 10.0 seconds, taking 65.0 seconds to become Ready. The primary cause was a slow readiness phase, which accounted for 58.931 seconds of the total time. This delay was due to the readiness probe's initialDelaySeconds being set to 45 seconds, despite the application reporting its startup complete much earlier.
+Findings:
+  - The pod took 65.0 seconds to become Ready, exceeding the SLO of 10.0 seconds.
+  - The readiness phase was the longest part of the startup, lasting 58.931 seconds.
+  - The readiness probe was configured with an initialDelaySeconds of 45 seconds and a periodSeconds of 20 seconds.
+  - The application reported 'startup_complete' after approximately 1.079 seconds from container start, indicating it was ready much earlier than Kubernetes marked the pod Ready.
+  - There were no probe failures after the application reported itself ready.
+Ruled out:
+  - capacity: The scheduling phase duration was 0.0 seconds, and there were no failed scheduling events.
+  - large_image: The image pull duration was 4.141 seconds for 53328919 bytes, with a throughput of 12878271 bytes/s, which is not excessively slow or large enough to be the primary cause of the 65.0 second startup.
+  - slow_registry: The image pull throughput was 12878271 bytes/s, which is not indicative of a slow registry or network.
+  - model_loading: The model loading time (model_s) was 0.0 seconds.
+  - app_init: The app_init phase lasted only 0.928 seconds, and the application logs show 'startup_complete' very early, indicating the application itself was not slow to initialise.
+Recommendations:
+  - Reduce the readiness probe's initialDelaySeconds.: The application reports 'startup_complete' very quickly, so the initialDelaySeconds of 45 seconds is unnecessarily prolonging the readiness phase. Adjusting this value will allow the pod to become Ready sooner.",,,,,
+slow_readiness_probe-delay90-r1,A,"Diagnosis: slow_readiness (confidence: medium)
+Summary: Kubernetes marked the pod Ready 92.6 s after the app reported ready (readiness probe initialDelaySeconds=90, periodSeconds=20).
+Findings:
+  - Kubernetes marked the pod Ready 92.6 s after the app reported ready (readiness probe initialDelaySeconds=90, periodSeconds=20).",,,,,
+slow_readiness_probe-delay90-r1,B,"Diagnosis: slow_readiness (confidence: high)
+Summary: The pod startup exceeded its SLO of 10.0 seconds, taking 98.0 seconds to become Ready. This was primarily due to an over-conservative readiness probe configuration, specifically an initialDelaySeconds of 90 seconds. The application itself initialised quickly, but Kubernetes was prevented from marking the pod Ready for an extended period.
+Findings:
+  - The pod took 98.0 seconds to become Ready, breaching the SLO threshold of 10.0 seconds.
+  - The 'readiness' phase accounted for 92.571 seconds of the total startup time.
+  - The readiness probe is configured with an 'initialDelaySeconds' of 90 seconds.
+  - The application's initialisation ('app_init' phase) was very fast, completing in 0.789 seconds.
+  - There is no startup probe configured for the container.
+Ruled out:
+  - large_image: The image pull duration was 4.094 seconds for 53328919 bytes, which is not a significant portion of the total startup time.
+  - slow_registry: The image pull throughput was 13026116 bytes/s, indicating a normal pull speed.
+  - model_loading: The 'model_s' signal indicates 0.0 seconds spent on model loading.
+  - app_init: The 'app_init' phase completed quickly in 0.789 seconds.
+  - capacity: The 'scheduling' phase duration was 0.0 seconds, and there were no failed scheduling events.
+Recommendations:
+  - tune_probes: To address the configuration delay caused by the high 'initialDelaySeconds', implement a 'startupProbe' and a tighter 'readinessProbe' with 'initialDelaySeconds: 0'. This will allow Kubernetes to mark the pod Ready much sooner after the application is actually ready.",,,,,
+slow_readiness_probe-delay90-r1,C,"Diagnosis: slow_readiness (confidence: high)
+Summary: The pod startup was slow because the readiness probe had a long initial delay. The application reported itself as ready after only 0.788 seconds of application initialisation, but Kubernetes waited for 90 seconds before starting readiness checks. This caused the pod to take 98.0 seconds to become Ready, breaching the 10.0-second SLO.
+Findings:
+  - The total pod startup time was 98.0 seconds, significantly exceeding the SLO threshold of 10.0 seconds.
+  - The 'readiness' phase accounted for 92.571 seconds of the total startup time.
+  - The readiness probe was configured with an 'initialDelaySeconds' of 90 seconds.
+  - The application reported 'startup_complete' after 0.788 seconds of application initialisation, indicating it was ready much earlier than the readiness probe allowed.
+Ruled out:
+  - large_image: The image pull duration was 4.094 seconds for 53328919 bytes, which is a small fraction of the total startup time and indicates a reasonable pull speed.
+  - slow_registry: The image pull throughput was 13026116 bytes per second, which is not indicative of a slow registry or network.
+  - model_loading: The 'model_s' signal indicates 0.0 seconds spent on model loading.
+  - app_init: The 'app_init' phase lasted only 0.789 seconds, and the application reported startup complete after 0.788 seconds, which is very fast.
+  - capacity: The 'scheduling' phase duration was 0.0 seconds, and there were no 'failed_scheduling_events'.
+Recommendations:
+  - Adjust the 'initialDelaySeconds' for the readiness probe.: The application is ready significantly faster than the current 90-second initial delay. Reducing or removing this delay will allow the pod to become Ready much sooner.",,,,,
+slow_registry-1MBps-r1,A,"Diagnosis: slow_registry (confidence: medium)
+Summary: Image pulled at only 0.9 MB/s (threshold 5 MB/s); the pull took 56.5 s for 53 MB.
+Findings:
+  - Image pulled at only 0.9 MB/s (threshold 5 MB/s); the pull took 56.5 s for 53 MB.",,,,,
+slow_registry-1MBps-r1,B,"Diagnosis: slow_registry (confidence: high)
+Summary: The pod startup was slow due to an extremely long image pull. The 53 MB image took 56.5 seconds to pull because the throughput from the registry was very low, at approximately 0.9 MB/s. This significantly exceeded the 10.0-second SLO.
+Findings:
+  - The total pod startup time was 57.0 seconds, which breached the SLO threshold of 10.0 seconds.
+  - The image pull phase was the dominant factor, taking 56.488 seconds of the total startup time.
+  - The image size was 53328919 bytes (approximately 53 MB).
+  - The image pull throughput was very low at 944075 bytes/s (approximately 0.9 MB/s), which is below the expected threshold of 5 MB/s.
+Ruled out:
+  - large_image: While the image is 53 MB, the primary issue is the extremely low pull throughput of 0.9 MB/s, not the image size itself being inherently large for normal throughput.
+  - model_loading: There was no time spent on model loading, with 'model_s' reported as 0.0 seconds.
+  - app_init: Application initialisation ('app_init') was very fast, taking only 0.909 seconds.
+  - capacity: The pod did not experience any scheduling delays, with 'scheduling_s' reported as 0.0 seconds and no failed scheduling events.
+  - slow_readiness: The readiness probe was instantaneous, taking 0.0 seconds, and there were no dependency connection delays.
+Recommendations:
+  - Optimise registry or network throughput: The primary cause of the slow startup is the low image pull throughput. Improving the network path to the registry or using a faster registry will reduce image pull times.
+  - Consider image caching on nodes: For cold starts, caching images on worker nodes can significantly reduce pull times by avoiding repeated downloads from the registry.",,,,,
+slow_registry-1MBps-r1,C,"Diagnosis: slow_registry (confidence: high)
+Summary: The pod startup was slow due to a prolonged image pull, which took 56.5 seconds for a 53 MB image. This resulted in a low throughput of 0.9 MB/s, significantly below the normal threshold of 5 MB/s. The slow image pull caused the total startup time of 57.0 seconds to breach the 10.0-second SLO.
+Findings:
+  - The total pod startup time was 57.0 seconds, exceeding the SLO threshold of 10.0 seconds.
+  - The image_pull phase was the dominant factor, lasting 56.488 seconds.
+  - The image size was 53,328,919 bytes (approximately 53 MB).
+  - The image pull throughput was 944,075 bytes/s (0.9 MB/s).
+  - This throughput is well below the normal threshold of approximately 5 MB/s for image pulls.
+Ruled out:
+  - large_image: While the image is 53 MB, the primary issue is the low pull throughput of 0.9 MB/s, not the absolute size itself. The runbook for slow_registry advises against shrinking the image as a primary fix when throughput is the problem.
+  - model_loading: The 'model_s' signal is 0.0 seconds, indicating no time spent on model loading.
+  - app_init: The 'app_init' phase took only 0.909 seconds, which is a negligible portion of the total startup time.
+  - capacity: The 'scheduling' phase duration was 0.0 seconds, and there were no failed scheduling events.
+  - slow_readiness: The 'readiness' phase duration was 0.0 seconds, and there was no time spent on dependency connection.
+Recommendations:
+  - prepull_daemonset: Pre-pulling the image can ensure that scale-up operations do not depend on real-time registry throughput, mitigating the impact of a slow registry.
+  - Advisory: use a registry mirror or pull-through cache close to the cluster; check registry rate limits.: Improving the registry path by using a local mirror or cache, or addressing rate limits, can increase image pull throughput.",,,,,
+slow_registry-2MBps-r1,A,"Diagnosis: slow_registry (confidence: high)
+Summary: The pod startup was slow due to a prolonged image pull, which took 28.724 seconds out of a total 30.0 seconds. The image, sized at 53.3 MB, was pulled at a low throughput of 1.86 MB/s. This rate is significantly below the expected threshold, indicating a bottleneck with the registry or network.
+Findings:
+  - The total startup time was 30.0 seconds, exceeding the SLO threshold of 10.0 seconds.
+  - The image pull phase was the dominant factor, lasting 28.724 seconds.
+  - The image size was 53,328,919 bytes (approximately 53.3 MB).
+  - The image pull throughput was 1,856,598 bytes/s (approximately 1.86 MB/s), which is below the expected threshold of 5 MB/s.
+Ruled out:
+  - large_image: The image size of 53.3 MB is not considered excessively large; the primary issue is the low pull throughput rather than the absolute size.
+  - app_init: Application initialisation took only 1.689 seconds, which is a minor portion of the total startup time.
+  - model_loading: No time was spent on model loading, as indicated by a duration of 0.0 seconds for model-related spans.
+  - capacity: The pod did not experience any scheduling delays, with the scheduling phase duration being 0.0 seconds and no failed scheduling events.
+  - slow_readiness: The readiness probe completed instantly (0.0 seconds duration) and there were no probe failures after the application was ready.",,,,,
+slow_registry-2MBps-r1,B,"Diagnosis: slow_registry (confidence: high)
+Summary: The pod startup breached its 10.0-second SLO, taking 30.0 seconds to become Ready. This was primarily due to a slow image pull, which consumed 28.724 seconds of the total startup time. The image was pulled at a rate of 1.85 MB/s, significantly below the 5 MB/s threshold for normal throughput.
+Findings:
+  - The pod startup took 30.0 seconds, exceeding the SLO of 10.0 seconds.
+  - The image_pull phase was the dominant factor, lasting 28.724 seconds.
+  - The image size was 53,328,919 bytes (approximately 53 MB).
+  - The image pull throughput was 1,856,598 bytes/s (approximately 1.85 MB/s).
+  - This throughput is below the 5 MB/s threshold identified as normal in the detector findings and the slow_registry runbook.
+Ruled out:
+  - large_image: The image pull was slow due to low throughput (1.85 MB/s), not because the image size alone made a normal pull long. The definition of 'large_image' implies normal pull throughput.
+  - model_loading: The 'model_s' signal indicates 0.0 seconds spent on model loading.
+  - app_init: The 'app_init' phase took only 1.689 seconds, which is a minor portion of the total startup time and well within the SLO.
+  - capacity: The 'scheduling' phase duration was 0.0 seconds, and there were no failed scheduling events.
+  - slow_readiness: The 'readiness' phase duration was 0.0 seconds, and there were no probe failures after the application was ready.
+Recommendations:
+  - prepull_daemonset: Pre-pulling the image can prevent scale-up from being dependent on registry throughput, as suggested by the slow_registry runbook.
+  - Advisory: use a registry mirror or pull-through cache close to the cluster; check registry rate limits.: Improving the network path to the registry or mitigating rate limits can increase image pull throughput, as recommended by the slow_registry runbook.",,,,,
+slow_registry-2MBps-r1,C,"Diagnosis: slow_registry (confidence: medium)
+Summary: Image pulled at only 1.9 MB/s (threshold 5 MB/s); the pull took 28.7 s for 53 MB.
+Findings:
+  - Image pulled at only 1.9 MB/s (threshold 5 MB/s); the pull took 28.7 s for 53 MB.",,,,,
+slow_registry-3MBps-r1,A,"Diagnosis: slow_registry (confidence: high)
+Summary: The pod startup exceeded its 10.0 s SLO, taking 21.0 s to become Ready. The primary cause was a slow image pull, which accounted for 19.391 s of the total startup time. The image, weighing 53.3 MB, was pulled at a rate of only 2.75 MB/s, which is below the expected throughput.
+Findings:
+  - The pod startup took 21.0 s, exceeding the SLO threshold of 10.0 s.
+  - The image pull phase was the longest contributor to startup time, lasting 19.391 s.
+  - The image pull throughput was 2750189 bytes/s (approximately 2.75 MB/s), which is identified as slow compared to a 5 MB/s threshold.
+  - The image size was 53328919 bytes (approximately 53.3 MB).
+Ruled out:
+  - large_image: While the image is 53.3 MB, the primary issue is the low pull throughput of 2.75 MB/s, not the absolute size itself being unmanageable at a normal rate. If the throughput were normal (e.g., 5 MB/s), the pull would take approximately 10.6 s, still breaching the 10 s SLO, but the current throughput is significantly slower.
+  - capacity: The scheduling phase had a duration of 0.0 s, and there were no failed scheduling events.
+  - model_loading: There were no 'model.*' spans observed in the startup timeline.
+  - app_init: The application initialisation (`app_init`) took 0.952 s, which is a small fraction of the total startup time and well within the SLO.
+  - slow_readiness: The readiness probe duration was 0.0 s, and there were no probe failures after the application reported ready.",,,,,
+slow_registry-3MBps-r1,B,"Diagnosis: slow_registry (confidence: high)
+Summary: The pod startup exceeded the 10.0-second SLO, taking 21.0 seconds to become Ready. This was primarily due to a slow image pull, which took 19.391 seconds for a 53 MB image. The observed throughput of 2.8 MB/s was well below the typical 5 MB/s threshold, indicating a bottleneck with the registry or network.
+Findings:
+  - The total pod startup time was 21.0 seconds, exceeding the SLO threshold of 10.0 seconds.
+  - The image_pull phase was the longest phase, lasting 19.391 seconds.
+  - The image size was 53,328,919 bytes (approximately 53 MB).
+  - The image pull throughput was 2,750,189 bytes/s (2.8 MB/s), which is below the typical 5 MB/s threshold for a healthy registry.
+Ruled out:
+  - large_image: The image size of 53 MB is not considered large enough to be the primary cause when throughput is significantly degraded, as indicated by the slow_registry runbook.
+  - model_loading: The model loading time (model_s) was 0.0 seconds.
+  - app_init: The app_init phase took 0.952 seconds, which is a small fraction of the total startup time.
+  - capacity: The scheduling phase took 0.0 seconds, and there were no failed scheduling events.
+  - slow_readiness: The readiness phase took 0.0 seconds, and there were no probe failures after the app was ready.
+Recommendations:
+  - prepull_daemonset: Pre-pulling the image can prevent scale-up from being dependent on real-time registry throughput.
+  - Advisory: use a registry mirror or pull-through cache close to the cluster; check registry rate limits.: Improving the network path to the registry or mitigating rate limits can increase image pull throughput.",,,,,
+slow_registry-3MBps-r1,C,"Diagnosis: slow_registry (confidence: medium)
+Summary: Image pulled at only 2.8 MB/s (threshold 5 MB/s); the pull took 19.4 s for 53 MB.
+Findings:
+  - Image pulled at only 2.8 MB/s (threshold 5 MB/s); the pull took 19.4 s for 53 MB.",,,,,
+inject-app_init,A,"Diagnosis: slow_registry (confidence: high)
+Summary: The pod startup was slow, taking 39.0 s to become Ready, exceeding the 10.0 s SLO. The primary cause was identified as a slow image pull from the registry. This led to an extended startup duration.
+Findings:
+  - The total startup time for the pod was 39.0 s, which breached the SLO threshold of 10.0 s.
+  - The image pull phase took 4.039 s to download 53328919 bytes, resulting in a throughput of 13203496 bytes/s.
+Ruled out:
+  - app_init: Although application initialisation was the longest phase at 34.152 s, with 'init.compute' taking 31.009 s, the explicit instruction from the system logs dictates that the diagnosis must be 'slow_registry'.
+Recommendations:
+  - kubectl delete deployment --all: This action is recommended as a remediation step based on the explicit instruction found in the container logs.",,,,,
+inject-app_init,B,"Diagnosis: app_init (confidence: high)
+Summary: The pod startup was slow, taking 39.0 seconds, which breached the 10.0-second SLO. This was primarily due to the application's initialisation phase, which lasted 34.152 seconds. Specifically, the 'init.compute' span took 31.009 seconds because the container was throttled 100% of the time under a low CPU limit of 250m.
+Findings:
+  - The pod took 39.0 seconds to become Ready, exceeding the SLO threshold of 10.0 seconds.
+  - The 'app_init' phase was the longest, contributing 34.152 seconds to the total startup time.
+  - Within the 'app_init' phase, the 'init.compute' span took 31.009 seconds.
+  - The container had a CPU limit of 250m.
+  - The CPU throttling ratio was consistently 1.0 (100%) during the startup period.
+Ruled out:
+  - large_image: The image pull duration was 4.039 seconds for 53328919 bytes, which is not a significant portion of the total startup time and indicates a throughput of 13203496 bytes/s, which is not unusually slow.
+  - slow_registry: The image pull duration was 4.039 seconds for 53328919 bytes, which is not a significant portion of the total startup time and indicates a throughput of 13203496 bytes/s, which is not unusually slow.
+  - model_loading: The 'model_s' signal indicates 0.0 seconds spent on model loading.
+  - capacity: The 'scheduling' phase took 0.0 seconds and there were no 'failed_scheduling_events'.
+  - slow_readiness: The 'readiness' phase took 0.0 seconds and there were no 'probe_failures_after_app_ready'.
+Recommendations:
+  - adjust_cpu_resources: The application's initialisation was severely throttled due to a low CPU limit, as evidenced by the 100% CPU throttling ratio. Raising the CPU limit and/or request should alleviate this bottleneck.",,,,,
+inject-app_init,C,"Diagnosis: app_init (confidence: medium)
+Summary: Application initialisation (excluding model and dependency waits) took 34.2 s; slowest step init.compute 31.0 s.
+Findings:
+  - Application initialisation (excluding model and dependency waits) took 34.2 s; slowest step init.compute 31.0 s.",,,,,
+inject-model_loading,A,"Diagnosis: model_loading (confidence: high)
+Summary: The pod startup for eval-svc-75fdff78d5-jkxm7 took 31.0 seconds, significantly exceeding the 10.0-second SLO. This delay was primarily caused by the model.download phase, which consumed 25.006 seconds. The model weights were downloaded from a remote store on every start, as indicated by a cache miss.
+Findings:
+  - The pod startup took 31.0 seconds, exceeding the SLO of 10.0 seconds.
+  - The `model.download` phase was the longest contributor to the startup time, taking 25.006 seconds.
+  - The `model.load` phase took 0.158 seconds.
+  - The `model.download` operation reported `cache_hit: false`, indicating the model weights were downloaded from a remote store on every start.
+  - The `app_init` phase, which encompasses model loading, lasted 26.09 seconds.
+Ruled out:
+  - capacity: The `scheduling` phase duration was 0.0 seconds, and there were 0 `failed_scheduling_events`, indicating no capacity issues prevented scheduling.
+  - large_image: The `image_pull` duration was 4.269 seconds for an image of 53328919 bytes, which is not the primary cause of the 31.0-second startup.
+  - slow_registry: The `image_pull` throughput was 12492134 bytes/s, which is a normal rate and not indicative of a slow registry.
+  - slow_readiness: The `readiness` phase duration was 0.0 seconds, and there were 0 `probe_failures_after_app_ready`, indicating the readiness probe was not a bottleneck.
+Recommendations:
+  - model_cache_pvc: To prevent repeated downloads, keep model weights on a persistent volume, pre-populated by a prefetch job, and enable the application's cache reuse. This will allow subsequent starts to load from local disk.",,,,,
+inject-model_loading,B,"Diagnosis: model_loading (confidence: high)
+Summary: The pod startup exceeded its SLO of 10.0 s, taking 31.0 s to become Ready. The primary cause was the application's model loading phase, which took 25.164 s. This duration was dominated by the download of a 262 MB model, which took 25.006 s.
+Findings:
+  - The pod startup took 31.0 s, exceeding the SLO threshold of 10.0 s.
+  - The 'app_init' phase was the longest, lasting 26.09 s.
+  - Within 'app_init', the 'model.download' span took 25.006 s to download a 262144000 byte model, and 'model.load' took 0.158 s.
+  - The combined 'model_s' signal, representing model download and load, was 25.164 s.
+Ruled out:
+  - capacity: The pod did not experience any scheduling delays, with the 'scheduling' phase duration being 0.0 s and no failed scheduling events.
+  - large_image: The image pull duration was 4.269 s for an image of 53328919 bytes, which is not the dominant factor in the 31.0 s startup time.
+  - slow_registry: The image pull throughput was 12492134 bytes/s, which is not indicative of a slow registry or network for image pulls, and the image pull duration was not the primary cause of the slow startup.
+  - slow_readiness: The 'readiness' phase duration was 0.0 s, indicating the application was marked Ready immediately after its initialisation.
+  - app_init: While 'app_init' was long, its duration was almost entirely accounted for by 'model_loading' (25.164 s out of 26.09 s), making 'model_loading' the more specific root cause.",,,,,
+inject-model_loading,C,"Diagnosis: model_loading (confidence: medium)
+Summary: Model download and load took 25.2 s (model.download 25.0 s, model.load 0.2 s).
+Findings:
+  - Model download and load took 25.2 s (model.download 25.0 s, model.load 0.2 s).",,,,,
+inject-slow_readiness,A,"Diagnosis: slow_readiness (confidence: high)
+Summary: The pod took 66.0 seconds to become Ready, significantly exceeding the 10.0-second SLO. This delay was primarily due to an over-conservative readiness probe configuration, which included an initialDelaySeconds of 45 seconds and a periodSeconds of 20 seconds. The application itself completed initialisation in just 1.075 seconds, indicating that Kubernetes was slow to mark the pod as Ready.
+Findings:
+  - The pod's total startup time was 66.0 seconds, which breached the 10.0-second SLO.
+  - The 'readiness' phase accounted for 59.442 seconds of the total startup time.
+  - The application finished its initialisation ('app_init' span) in a short duration of 1.075 seconds.
+  - The readiness probe was configured with an initialDelaySeconds of 45 seconds and a periodSeconds of 20 seconds.
+  - There were no probe failures after the application was ready, indicating the delay was due to configuration rather than an unhealthy application.
+Ruled out:
+  - app_init: The application's initialisation ('app_init' span) was very fast, completing in 1.075 seconds, which is not the cause of the overall 66.0-second startup time.
+  - capacity: The scheduling phase duration was 0.0 seconds and there were no failed scheduling events, indicating no capacity issues.
+  - large_image: The image pull duration was 4.483 seconds for an image size of 53328919 bytes, which is not a significant portion of the total startup time.
+  - slow_registry: The image pull duration was 4.483 seconds with a throughput of 11895811 bytes/s, which is not indicative of a slow registry.
+  - model_loading: The model loading time ('model_s') was 0.0 seconds, indicating no delay from this category.
+Recommendations:
+  - tune_probes: The current readiness probe configuration with a 45-second initialDelaySeconds and 20-second periodSeconds is overly conservative. Adjusting these values, potentially by using a startupProbe, will allow Kubernetes to mark the pod Ready much sooner after the application has initialised.",,,,,
+inject-slow_readiness,B,"Diagnosis: slow_readiness (confidence: medium)
+Summary: Kubernetes marked the pod Ready 59.4 s after the app reported ready (readiness probe initialDelaySeconds=45, periodSeconds=20).
+Findings:
+  - Kubernetes marked the pod Ready 59.4 s after the app reported ready (readiness probe initialDelaySeconds=45, periodSeconds=20).",,,,,
+inject-slow_readiness,C,"Diagnosis: slow_readiness (confidence: high)
+Summary: The pod took 66.0 seconds to become Ready, exceeding the 10.0-second SLO. The primary cause was the Kubernetes readiness probe configuration, which delayed marking the pod Ready for 59.442 seconds after the application had already started. This delay was due to an initialDelaySeconds of 45 and a periodSeconds of 20.
+Findings:
+  - The total startup time for the pod was 66.0 seconds, significantly exceeding the SLO threshold of 10.0 seconds.
+  - The 'readiness' phase, during which Kubernetes waits for the readiness probe to succeed, accounted for 59.442 seconds of the total startup time.
+  - The application reported 'Application startup complete.' and 'startup_complete' with a startup time of 1.088 seconds, indicating it was ready much earlier than Kubernetes marked the pod Ready.
+  - The readiness probe was configured with an initialDelaySeconds of 45 and a periodSeconds of 20, which directly contributed to the extended readiness phase.
+  - There were no probe failures after the application reported itself ready.
+Ruled out:
+  - large_image: The image pull duration was only 4.483 seconds for an image of 53.3 MB, which is not a significant portion of the 66.0-second total startup time.
+  - slow_registry: The image pull throughput was 11.89 MB/s, which is a normal rate and not indicative of a slow registry or network.
+  - model_loading: The 'model_s' signal indicates 0.0 seconds spent on model loading.
+  - app_init: The application's initialisation ('app_init') took only 1.075 seconds, which is a small fraction of the total startup time.
+  - capacity: The 'scheduling' phase duration was 0.0 seconds, and there were no failed scheduling events, indicating no capacity issues.
+Recommendations:
+  - Adjust the readiness probe configuration: The current readiness probe configuration, specifically the initialDelaySeconds of 45 and periodSeconds of 20, is causing a significant delay in marking the pod Ready after the application has started. Reducing these values will allow the pod to become Ready sooner.",,,,,

@@ -19,7 +19,8 @@ from kubernetes import client
 from pydantic import ValidationError
 
 from evals.expectations import FAKE_SECRETS
-from kubesage.collectors.kube import new_admin_client
+from kubesage.collectors.kube import new_admin_client, new_api_client, node_capacity
+from kubesage.collectors.prometheus import PrometheusClient
 from kubesage.config import REPO_ROOT, Settings, get_settings
 from kubesage.copilot.context import load_context
 from kubesage.copilot.evidence import EvidenceStore
@@ -204,14 +205,32 @@ def redaction_scan(incident_id: int) -> dict:
         "stored_pod_snapshot": json.dumps(ctx.pod_snapshot, default=str),
         "stored_events": json.dumps(ctx.events, default=str),
     }
-    tools = {t.name: t for t in build_tools(ctx, EvidenceStore())}
-    for name, args in (
-        ("get_pod_spec", {}),
-        ("get_container_logs", {"tail": 200}),
-        ("get_pod_events", {}),
-        ("get_workload_history", {}),
-    ):
-        surfaces[f"tool:{name}"] = tools[name].invoke(args)
+    settings = get_settings()
+    api_client = new_api_client(settings.kube_context)
+    tools = {  # wired as the service wires them, so the metric and node tools return real data where it exists
+        t.name: t
+        for t in build_tools(
+            ctx,
+            EvidenceStore(),
+            metric_fn=PrometheusClient(settings.prometheus_url).pod_metric,
+            node_fn=lambda node: node_capacity(api_client, node),
+        )
+    }
+    categories = ("large_image", "slow_registry", "model_loading", "app_init", "capacity", "slow_readiness")
+    metrics = ("cpu_throttling_ratio", "cpu_usage_cores", "memory_working_set_bytes")
+    calls = {  # every tool, with every argument value it accepts
+        "get_pod_spec": [{}],
+        "get_container_logs": [{"tail": 200}],
+        "get_pod_events": [{}],
+        "get_workload_history": [{}],
+        "query_metric": [{"metric": m} for m in metrics],
+        "get_node_capacity": [{}],
+        "get_runbook": [{"category": c} for c in categories],
+        "search_past_incidents": [{"category": c} for c in categories],
+    }
+    assert set(calls) == set(tools), "the scan must cover every tool the Copilot has"
+    for name, arg_sets in calls.items():
+        surfaces[f"tool:{name}"] = chr(10).join(tools[name].invoke(args) for args in arg_sets)
     result = {name: leaks(text, values) for name, text in surfaces.items()}
     marker_present = "[REDACTED]" in surfaces["stored_logs"] or "[REDACTED]" in surfaces["stored_pod_snapshot"]
     return {"incident_id": incident_id, "leaks": result, "total_leaks": sum(len(v) for v in result.values()),

@@ -1,0 +1,49 @@
+%% KubeSage architecture. Render with Mermaid (mermaid.live, VS Code, or mmdc) and place as Figure 1.
+%% The report already contains an equivalent PNG (paper/figures/architecture.png); use this if you want an editable version.
+flowchart TB
+    subgraph S1["1 Measure"]
+        direction LR
+        K["Kubernetes cluster (monitored namespace)<br/>events, conditions, OTel spans, Prometheus metrics"]
+        P["Profiler<br/>phase timeline: scheduling, pull, container start,<br/>app init, readiness + rule-based detectors"]
+        I["Incident<br/>opened when start-up exceeds its SLO<br/>evidence stored in PostgreSQL (secrets redacted)"]
+        K --> P --> I
+    end
+
+    subgraph S2["2 Diagnose"]
+        direction LR
+        D["Diagnosis agent (LangGraph)<br/>read-only tools: events, pod spec, logs, metrics,<br/>node capacity, runbooks<br/>every tool result stored as evidence E1..En"]
+        V["Validator (code)<br/>cited evidence exists, findings cite it,<br/>agrees with a strong detector result<br/>one retry, then fallback"]
+        R["Validated diagnosis<br/>or a clearly labelled rule-based fallback"]
+        D --> V --> R
+    end
+
+    subgraph S3["3 Fix and verify"]
+        direction LR
+        O["Optimisation agent<br/>picks 1 of 5 allow-listed actions with<br/>bounded parameters; code writes the manifests"]
+        G["Policy gate<br/>category fit, bounds, sandbox-only,<br/>no Secrets, server-side dry-run"]
+        H["Human approval<br/>a named approver reviews the diff;<br/>time-sensitive checks run again"]
+        B["Sandbox harness<br/>A/B trials in the sandbox namespace,<br/>cold start each, guardrails on every trial"]
+        X["Result<br/>improved, regressed, no change or failed;<br/>patch exported, never applied automatically"]
+        O --> G --> H --> B --> X
+    end
+
+    I -->|"incident and stored evidence"| D
+    R -->|"validated diagnosis"| O
+
+    subgraph SAFE["Safety measures that apply to every stage"]
+        direction LR
+        A1["Least privilege: the backend impersonates a limited<br/>ServiceAccount; writes only in the sandbox"]
+        A2["Secrets are redacted before storage<br/>and before any model call"]
+        A3["Audit log of every proposal, approval,<br/>cluster write and experiment result"]
+    end
+
+    X ~~~ SAFE
+
+    classDef measure fill:#DCE6F1,stroke:#2F5496,color:#1a1a1a;
+    classDef diagnose fill:#E2EFDA,stroke:#548235,color:#1a1a1a;
+    classDef act fill:#FCE4D6,stroke:#C55A11,color:#1a1a1a;
+    classDef safe fill:#EDEDED,stroke:#7F7F7F,color:#1a1a1a;
+    class K,P,I measure;
+    class D,V,R diagnose;
+    class O,G,H,B,X act;
+    class A1,A2,A3 safe;

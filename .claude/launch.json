@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "kubesage-api",
+      "runtimeExecutable": "C:\\Users\\SIDDESHWAR\\Desktop\\Thanga PE\\KubeSage\\backend\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": ["-m", "uvicorn", "kubesage.main:app", "--host", "127.0.0.1", "--port", "8000", "--app-dir", "C:\\Users\\SIDDESHWAR\\Desktop\\Thanga PE\\KubeSage\\backend"],
+      "port": 8000
+    },
+    {
+      "name": "kubesage-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "C:\\Users\\SIDDESHWAR\\Desktop\\Thanga PE\\KubeSage\\frontend", "run", "dev"],
+      "port": 5173
+    }
+  ]
+}
